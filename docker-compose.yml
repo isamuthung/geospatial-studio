@@ -1,0 +1,108 @@
+# Geospatial Intelligence, standalone edition.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3400. No .env file or API key is needed.
+# There is no sign-in, so the port is published on this computer only.
+name: gi-standalone
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    # The image defaults suit a very small server. These suit one person's
+    # computer: more of the map stays in memory, and short map queries skip the
+    # query compiler, which costs more time than it saves on them.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${DB_SHARED_BUFFERS:-512MB}
+      - -c
+      - effective_cache_size=2GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: spatial
+      POSTGRES_PASSWORD: spatial
+      POSTGRES_DB: geospatial_intelligence
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U spatial -d geospatial_intelligence"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+    restart: unless-stopped
+    command: ["python", "-m", "app.standalone"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://spatial:spatial@db:5432/geospatial_intelligence?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      DB_POOL_IDLE_SECONDS: "-1"
+      WEB_URL: ${WEB_URL:-http://localhost:3400}
+      EXPORT_STORAGE_BACKEND: local
+      EXPORT_STORAGE_PATH: /data/exports
+      PLUGIN_JOBS_ROOT: /data/plugin-jobs
+    volumes:
+      - appdata:/data
+    # No port is published: the API has no sign-in, and only the web app calls it.
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      # The first run loads the demo project before the API answers.
+      start_period: 5m
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_CARTO_BASEMAP_API_KEY: ${NEXT_PUBLIC_CARTO_BASEMAP_API_KEY:-}
+        NEXT_PUBLIC_RESEARCH: ${NEXT_PUBLIC_RESEARCH:-}
+    restart: unless-stopped
+    environment:
+      WEB_URL: ${WEB_URL:-http://localhost:3400}
+      INTERNAL_API_URL: http://api:8000
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      OPENVERSE_CLIENT_ID: ${OPENVERSE_CLIENT_ID:-}
+      OPENVERSE_CLIENT_SECRET: ${OPENVERSE_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3400}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  appdata:

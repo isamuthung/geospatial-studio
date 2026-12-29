@@ -1,0 +1,499 @@
+[
+  {
+    "layerId": "LAY-L001",
+    "sourceType": "spatial",
+    "dimension": "land",
+    "studyBoundary": true,
+    "layerKey": "land.land_ownership.counties",
+    "originalTitle": "California County Boundaries and Identifiers",
+    "displayTitle": "California Counties",
+    "description": "County outlines, used to choose a study area.",
+    "parentFolder": "Land",
+    "childFolder": "Land Boundaries",
+    "extent": "State",
+    "dataProduct": "California State Geoportal / CDTFA",
+    "collectionMethod": "File",
+    "portalFiletype": "GeoJSON",
+    "tierIFormat": "GeoJSON",
+    "webPage": "https://gis.data.ca.gov/",
+    "publisher": "California Department of Tax and Fee Administration",
+    "baseWebsite": "https://gis.data.ca.gov/",
+    "groups": [
+      "california"
+    ],
+    "validated": true,
+    "status": "published",
+    "fields": [
+      {
+        "name": "COUNTY_NAME",
+        "alias": "County",
+        "type": "string"
+      },
+      {
+        "name": "CENSUS_GEOID",
+        "alias": "Census County ID",
+        "type": "id"
+      }
+    ],
+    "displayField": "COUNTY_NAME",
+    "documentation": "## California Counties\n\nCounty outlines from the California Department of Tax and Fee Administration, islands included. They are simplified so they load quickly: Los Angeles County keeps about 5 m of detail, the other counties about 40 m.\n",
+    "ingestion": {
+      "frequency": "Once",
+      "notes": "Bundled with the app."
+    },
+    "seedFeatures": "boundaries/california_counties.geojson.gz"
+  },
+  {
+    "layerId": "LAY-L002",
+    "sourceType": "spatial",
+    "dimension": "land",
+    "studyBoundary": true,
+    "layerKey": "land.land_ownership.cities",
+    "originalTitle": "California City Boundaries and Identifiers",
+    "displayTitle": "Cities, Los Angeles County",
+    "description": "The 88 incorporated cities of Los Angeles County.",
+    "parentFolder": "Land",
+    "childFolder": "Land Boundaries",
+    "extent": "County",
+    "dataProduct": "California State Geoportal / CDTFA",
+    "collectionMethod": "File",
+    "portalFiletype": "GeoJSON",
+    "tierIFormat": "GeoJSON",
+    "webPage": "https://gis.data.ca.gov/datasets/California::california-city-boundaries-and-identifiers",
+    "publisher": "California Department of Tax and Fee Administration",
+    "baseWebsite": "https://gis.data.ca.gov/",
+    "groups": [
+      "california"
+    ],
+    "validated": true,
+    "status": "published",
+    "fields": [
+      {
+        "name": "CDTFA_CITY",
+        "alias": "City",
+        "type": "string"
+      },
+      {
+        "name": "CDTFA_COUNTY",
+        "alias": "County",
+        "type": "string"
+      },
+      {
+        "name": "CENSUS_GEOID",
+        "alias": "Census Place ID",
+        "type": "id"
+      },
+      {
+        "name": "OFFSHORE",
+        "alias": "Offshore",
+        "type": "string",
+        "description": "\"ocean\" marks the offshore part of a city"
+      },
+      {
+        "name": "AREA_SQMI",
+        "alias": "Area (sq mi)",
+        "type": "number"
+      }
+    ],
+    "displayField": "CDTFA_CITY",
+    "documentation": "## Cities, Los Angeles County\n\nCity boundaries from the California Department of Tax and Fee Administration, simplified to about 10 m. Long Beach and Los Angeles each have a second record for their offshore waters.\n",
+    "ingestion": {
+      "frequency": "Once",
+      "notes": "Bundled with the app."
+    },
+    "seedFeatures": "demo/la_county_cities.geojson.gz"
+  },
+  {
+    "layerId": "LAY-E001",
+    "sourceType": "spatial",
+    "dimension": "energy",
+    "studyBoundary": false,
+    "layerKey": "energy.transmission.cec",
+    "originalTitle": "CEC Electric Transmission Lines",
+    "displayTitle": "Transmission Lines, Los Angeles County",
+    "description": "Electric transmission lines that cross Los Angeles County, from the California Energy Commission.",
+    "parentFolder": "Energy",
+    "childFolder": "Transmission",
+    "extent": "County",
+    "dataProduct": "CEC GIS Open Data",
+    "collectionMethod": "File",
+    "portalFiletype": "GeoJSON",
+    "tierIFormat": "GeoJSON",
+    "webPage": "https://cecgis-caenergy.opendata.arcgis.com/datasets/260b4513acdb4a3a8e4d64e69fc84fee_2/",
+    "publisher": "California Energy Commission",
+    "baseWebsite": "https://cecgis-caenergy.opendata.arcgis.com/",
+    "groups": [
+      "california"
+    ],
+    "validated": true,
+    "status": "published",
+    "fields": [
+      {
+        "name": "OBJECTID",
+        "alias": "Record ID",
+        "type": "id"
+      },
+      {
+        "name": "Name",
+        "alias": "Line",
+        "type": "string"
+      },
+      {
+        "name": "Owner",
+        "alias": "Owner",
+        "type": "string"
+      },
+      {
+        "name": "kV",
+        "alias": "Voltage (label)",
+        "type": "string"
+      },
+      {
+        "name": "kV_Sort",
+        "alias": "Voltage (kV)",
+        "type": "number"
+      },
+      {
+        "name": "Type",
+        "alias": "Overhead or Underground",
+        "type": "string",
+        "description": "OH overhead, UG underground"
+      },
+      {
+        "name": "Circuit",
+        "alias": "Circuits",
+        "type": "string"
+      },
+      {
+        "name": "Status",
+        "alias": "Status",
+        "type": "string"
+      },
+      {
+        "name": "VoltageClass",
+        "alias": "Voltage Class",
+        "type": "string",
+        "description": "Grouped from the voltage"
+      }
+    ],
+    "documentation": "## Transmission Lines, Los Angeles County\n\nLines keep their full length, so some continue past the county. A project cuts them to its study area. VoltageClass was added for this extract.\n\nThis is an extract. For the statewide layer, add a source in Catalog and paste this link:\n\n`https://services3.arcgis.com/bWPjFyq029ChCGur/arcgis/rest/services/Transmission_Line/FeatureServer/2`\n",
+    "ingestion": {
+      "frequency": "Once",
+      "notes": "Bundled with the app."
+    },
+    "seedFeatures": "demo/la_county_transmission_lines.geojson.gz"
+  },
+  {
+    "layerId": "LAY-E002",
+    "sourceType": "spatial",
+    "dimension": "energy",
+    "studyBoundary": false,
+    "layerKey": "energy.generation.power_plants_cec",
+    "originalTitle": "CEC Power Plants (QFER)",
+    "displayTitle": "Power Plants, Los Angeles County",
+    "description": "Power plants in Los Angeles County that are not retired, from the California Energy Commission.",
+    "parentFolder": "Energy",
+    "childFolder": "Generation",
+    "extent": "County",
+    "dataProduct": "CEC GIS Open Data",
+    "collectionMethod": "File",
+    "portalFiletype": "GeoJSON",
+    "tierIFormat": "GeoJSON",
+    "webPage": "https://cecgis-caenergy.opendata.arcgis.com/datasets/4a702cd67be24ae7ab8173423a768e1b_0/",
+    "publisher": "California Energy Commission",
+    "baseWebsite": "https://cecgis-caenergy.opendata.arcgis.com/",
+    "groups": [
+      "california"
+    ],
+    "validated": true,
+    "status": "published",
+    "fields": [
+      {
+        "name": "OBJECTID",
+        "alias": "Record ID",
+        "type": "id"
+      },
+      {
+        "name": "CECPlantID",
+        "alias": "CEC Plant ID",
+        "type": "id"
+      },
+      {
+        "name": "PlantName",
+        "alias": "Plant",
+        "type": "string"
+      },
+      {
+        "name": "Units",
+        "alias": "Units",
+        "type": "string"
+      },
+      {
+        "name": "PriEnergySource",
+        "alias": "Source Code",
+        "type": "string",
+        "description": "Primary energy source code used by the CEC"
+      },
+      {
+        "name": "EnergyGroup",
+        "alias": "Energy Source",
+        "type": "string",
+        "description": "Grouped from the source code"
+      },
+      {
+        "name": "Capacity_Latest",
+        "alias": "Capacity (MW)",
+        "type": "number"
+      },
+      {
+        "name": "StartDate",
+        "alias": "Start Date",
+        "type": "date"
+      },
+      {
+        "name": "OperatorCompanyID",
+        "alias": "Operator",
+        "type": "string"
+      },
+      {
+        "name": "County",
+        "alias": "County",
+        "type": "string"
+      }
+    ],
+    "documentation": "## Power Plants, Los Angeles County\n\nRetired plants are left out. EnergyGroup was added for this extract: it groups the source codes in PriEnergySource into readable names. StartDate is written as a date.\n\nThis is an extract. For the statewide layer, add a source in Catalog and paste this link:\n\n`https://services3.arcgis.com/bWPjFyq029ChCGur/arcgis/rest/services/Power_Plant/FeatureServer/0`\n",
+    "ingestion": {
+      "frequency": "Once",
+      "notes": "Bundled with the app."
+    },
+    "seedFeatures": "demo/la_county_power_plants.geojson.gz"
+  },
+  {
+    "layerId": "LAY-EN001",
+    "sourceType": "spatial",
+    "dimension": "environment",
+    "studyBoundary": false,
+    "layerKey": "environment.environmental_justice.calenviroscreen_4",
+    "originalTitle": "CalEnviroScreen 4.0 Results",
+    "displayTitle": "CalEnviroScreen 4.0, Los Angeles County",
+    "description": "Pollution and population measures for the 2,343 census tracts of Los Angeles County, from OEHHA.",
+    "parentFolder": "Environment",
+    "childFolder": "Environmental Justice",
+    "extent": "County",
+    "dataProduct": "OEHHA CalEnviroScreen 4.0",
+    "collectionMethod": "File",
+    "portalFiletype": "GeoJSON",
+    "tierIFormat": "GeoJSON",
+    "webPage": "https://oehha.ca.gov/calenviroscreen/report/calenviroscreen-40",
+    "publisher": "State of California Office of Environmental Health Hazard Assessment (OEHHA)",
+    "baseWebsite": "https://oehha.ca.gov/",
+    "groups": [
+      "california"
+    ],
+    "validated": true,
+    "status": "published",
+    "fields": [
+      {
+        "name": "tract",
+        "alias": "Census Tract",
+        "type": "id"
+      },
+      {
+        "name": "ACS2019TotalPop",
+        "alias": "Population (2019)",
+        "type": "number"
+      },
+      {
+        "name": "CIscore",
+        "alias": "CalEnviroScreen Score",
+        "type": "number"
+      },
+      {
+        "name": "CIscoreP",
+        "alias": "CalEnviroScreen Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "Pollution",
+        "alias": "Pollution Burden",
+        "type": "number"
+      },
+      {
+        "name": "PollutionP",
+        "alias": "Pollution Burden Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "PopChar",
+        "alias": "Population Characteristics",
+        "type": "number",
+        "description": "Health and social vulnerability"
+      },
+      {
+        "name": "PopCharP",
+        "alias": "Population Characteristics Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "ozone",
+        "alias": "Ozone",
+        "type": "number"
+      },
+      {
+        "name": "ozoneP",
+        "alias": "Ozone Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "pm",
+        "alias": "PM2.5",
+        "type": "number"
+      },
+      {
+        "name": "pmP",
+        "alias": "PM2.5 Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "diesel",
+        "alias": "Diesel PM",
+        "type": "number"
+      },
+      {
+        "name": "dieselP",
+        "alias": "Diesel PM Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "traffic",
+        "alias": "Traffic",
+        "type": "number"
+      },
+      {
+        "name": "trafficP",
+        "alias": "Traffic Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "asthma",
+        "alias": "Asthma",
+        "type": "number"
+      },
+      {
+        "name": "asthmaP",
+        "alias": "Asthma Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "cvd",
+        "alias": "Heart Disease",
+        "type": "number"
+      },
+      {
+        "name": "cvdP",
+        "alias": "Heart Disease Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "pov",
+        "alias": "Poverty",
+        "type": "number"
+      },
+      {
+        "name": "povP",
+        "alias": "Poverty Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "unemp",
+        "alias": "Unemployment",
+        "type": "number"
+      },
+      {
+        "name": "unempP",
+        "alias": "Unemployment Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "ling",
+        "alias": "Linguistic Isolation",
+        "type": "number"
+      },
+      {
+        "name": "lingP",
+        "alias": "Linguistic Isolation Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "edu",
+        "alias": "Low Education",
+        "type": "number"
+      },
+      {
+        "name": "eduP",
+        "alias": "Low Education Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "housingB",
+        "alias": "Housing Burden",
+        "type": "number"
+      },
+      {
+        "name": "housingBP",
+        "alias": "Housing Burden Percentile",
+        "type": "number",
+        "description": "Percentile among California tracts. Higher is worse."
+      },
+      {
+        "name": "Hispanic_pct",
+        "alias": "Hispanic (%)",
+        "type": "number"
+      },
+      {
+        "name": "White_pct",
+        "alias": "White (%)",
+        "type": "number"
+      },
+      {
+        "name": "African_American_pct",
+        "alias": "African American (%)",
+        "type": "number"
+      },
+      {
+        "name": "Asian_American_pct",
+        "alias": "Asian American (%)",
+        "type": "number"
+      },
+      {
+        "name": "Elderly_65over_pct",
+        "alias": "Age 65 and Over (%)",
+        "type": "number"
+      },
+      {
+        "name": "Children_under10_pct",
+        "alias": "Under Age 10 (%)",
+        "type": "number"
+      }
+    ],
+    "documentation": "## CalEnviroScreen 4.0, Los Angeles County\n\nA selection of the CalEnviroScreen 4.0 fields. An empty value means the state did not publish one for that tract: 46 tracts have no overall score.\n\nThis is an extract. For the statewide layer, add a source in Catalog and paste this link:\n\n`https://services1.arcgis.com/PCHfdHz4GlDNAhBb/arcgis/rest/services/CalEnviroScreen_4_0_Results_/FeatureServer/0`\n",
+    "ingestion": {
+      "frequency": "Once",
+      "notes": "Bundled with the app."
+    },
+    "seedFeatures": "demo/la_county_calenviroscreen.geojson.gz"
+  }
+]

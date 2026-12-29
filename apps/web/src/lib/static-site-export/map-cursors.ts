@@ -1,0 +1,3 @@
+/** Grab hands: 1px outer edge, finger and palm lines kept (public/cursors/hand_grab*.png). */
+export const STATIC_CURSOR_GRAB = `url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAe0lEQVR42u2WSwrAMAhEc/9L200DYmNqi44E5kGgZDPPT6BjkAOR+7QEykTdl8o8wqyA+q4TsIFQAdsFLYAahxuK6kZIwMj0CGSNQbynp1ntRobAcrGipFTvVYoS+C2R/Qw/VV62/R3tfx0HMjws0SqA+jeQzSGEEHI2F1N4U8l4opOjAAAAAElFTkSuQmCC") 13 13, grab`;
+export const STATIC_CURSOR_GRABBING = `url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAXUlEQVR42u2VQQoAIAgE+/+nt0vCXoyErIwdEMLLThnVmhCiIBh1JRQG99LDOdRbvyCAdAHG+jyaDAl4Ap7U9p1fF1iVyLgHiPDd/EOncOwdeFLg1L+ASQkhhKhNB4xUtFrj9C/+AAAAAElFTkSuQmCC") 13 13, grabbing`;

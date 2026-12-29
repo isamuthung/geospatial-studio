@@ -1,0 +1,949 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f5f7;
+  --foreground: #111827;
+  --muted: #6b7280;
+  --accent-eyebrow: #9a8bc4;
+  --card: #ffffff;
+  --border: #e5e7eb;
+  /* Soft violet accent */
+  --accent: #7c6bc7;
+  --accent-hover: #6a59b5;
+  --accent-soft: #f3f0fa;
+  --accent-muted: #a899d9;
+  --accent-ring: rgba(124, 107, 199, 0.32);
+  /* Primary CTA: violet → sky (matches New Project / Upgrade / Add Source) */
+  --accent-gradient: linear-gradient(90deg, #7c3aed 0%, #0ea5e9 100%);
+  --accent-track: color-mix(in srgb, var(--accent) 22%, #e4e4e7);
+}
+
+/* Plug-Ins pane. Light grey matches the app canvas. The app has no dark theme, so this stays light. */
+.plugin-pane {
+  --pp-bg: #f4f5f7;
+  --pp-fg: #18181b;
+  --pp-muted: #71717a;
+  --pp-border: #e4e4e7;
+  --pp-card: #ffffff;
+  --pp-header: #f4f5f7;
+  --pp-hover: #e7e8ec;
+  --pp-amber: #92400e;
+  background: var(--pp-bg);
+  color: var(--pp-fg);
+  color-scheme: light;
+}
+
+.plugin-home {
+  container-type: inline-size;
+}
+
+.plugin-home-split {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plugin-home-cards {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 0.5rem;
+}
+
+@container (min-width: 680px) {
+  .plugin-home-split {
+    grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.35fr);
+  }
+}
+
+.plugin-icon {
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+}
+
+.plugin-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plugin-card-row {
+  container-type: inline-size;
+}
+
+.plugin-cards {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.plugin-cards-fallback {
+  display: none;
+}
+
+@container (max-width: 28rem) {
+  .plugin-cards {
+    display: none;
+  }
+
+  .plugin-cards-fallback {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.75rem;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Dragged Docs selection that crosses paragraphs. */
+::highlight(docs-range) {
+  background-color: #b4d5fe;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Clickable affordance — buttons/links always show pointer */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+summary,
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+input[type="color"],
+select,
+[data-interactive] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/**
+ * Menus live inside the board scale transform. Counter-scale so popovers
+ * stay roughly constant on screen across zoom levels.
+ * Nested flyouts must NOT also use this class — parent already counter-scales.
+ */
+.board-screen-menu {
+  transform: scale(var(--board-inv-zoom, 1));
+  transform-origin: top right;
+}
+
+.board-screen-menu .board-screen-menu {
+  /* Guard against accidental nested counter-scale */
+  transform: none;
+}
+
+/* Browser spell check — make the wavy underline obvious in Design text. */
+[contenteditable="true"][spellcheck="true"]::spelling-error,
+textarea[spellcheck="true"]::spelling-error,
+input[spellcheck="true"]::spelling-error {
+  text-decoration: underline wavy #e11d48;
+  text-decoration-skip-ink: none;
+}
+.no-scrollbar {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* legacy Edge/IE */
+}
+.no-scrollbar::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
+.no-scrollbar::-webkit-scrollbar-thumb,
+.no-scrollbar::-webkit-scrollbar-track {
+  display: none !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Soft PDF viewer scrollbar */
+.pdf-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #c4c4c8 #e8eaed;
+}
+.pdf-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.pdf-scrollbar::-webkit-scrollbar-track {
+  background: #e8eaed;
+}
+.pdf-scrollbar::-webkit-scrollbar-thumb {
+  background: #c4c4c8;
+  border-radius: 999px;
+  border: 2px solid #e8eaed;
+}
+.pdf-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
+.pdf-scrollbar::-webkit-scrollbar-corner {
+  background: #e8eaed;
+}
+
+/* Selectable PDF page frame — textLayer layout comes from pdf_viewer.css */
+.pdfViewer.pdf-desk {
+  --page-border: none;
+  --page-margin: 0;
+}
+.pdf-page {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border: none !important;
+  box-shadow: none;
+}
+.pdfViewer.pdf-desk--source-ai .pdf-page {
+  border: 1px solid rgba(63, 63, 70, 0.28) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.pdf-page .canvasWrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.pdf-page .canvasWrapper canvas {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+.pdf-page .textLayer {
+  z-index: 2 !important;
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
+  /* Keep selection paint from looking “doubled” when glyph spans overlap
+     (apostrophes / punctuation often get their own slightly-overlapping box). */
+  isolation: isolate;
+}
+.pdf-page .textLayer span,
+.pdf-page .textLayer br {
+  pointer-events: auto;
+  cursor: text;
+}
+.pdf-page .textLayer ::selection {
+  /* Lighter than AccentColor defaults so two overlapping spans ≈ one highlight */
+  background: rgb(59 130 246 / 0.28) !important;
+  color: transparent;
+}
+.pdf-page .textLayer ::-moz-selection {
+  background: rgb(59 130 246 / 0.28) !important;
+  color: transparent;
+}
+.pdf-page .textLayer br::selection,
+.pdf-page .textLayer br::-moz-selection {
+  background: transparent !important;
+}
+/* Hide text overlay during soft live-zoom so it can't desync from the canvas */
+.pdfViewer.pdf-desk.is-live-zooming .textLayer {
+  visibility: hidden;
+  pointer-events: none !important;
+}
+
+/* Minimalist Docs scrollbar — thin grey line */
+.docs-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+.docs-scrollbar::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+.docs-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.docs-scrollbar::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 999px;
+}
+.docs-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
+
+/* Docs Ctrl+A uses the native selection range (text glyphs only). */
+.docs-all-text-sel [data-docs-embed] {
+  outline: none;
+}
+
+.accent-text {
+  color: var(--accent);
+}
+.accent-soft-bg {
+  background-color: var(--accent-soft);
+}
+.accent-ring {
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+.accent-border {
+  border-color: var(--accent);
+}
+.accent-fill {
+  background: var(--accent-gradient);
+}
+
+/**
+ * Highlighted primary CTA — black / white (Home New Project, Add Source).
+ * Do not use the purple–blue gradient for filled buttons.
+ */
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  background: #18181b;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+.btn-accent:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #09090b;
+}
+.btn-accent:disabled,
+.btn-accent[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
+/* Compact purple range sliders (opacity, etc.) */
+input[type="range"].accent-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 5.5rem;
+  height: 8px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--accent);
+}
+input[type="range"].accent-range::-webkit-slider-runnable-track {
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--accent-track);
+}
+input[type="range"].accent-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 6px;
+  height: 6px;
+  margin-top: -2.25px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, white);
+  cursor: pointer;
+}
+input[type="range"].accent-range::-moz-range-track {
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--accent-track);
+  border: none;
+}
+input[type="range"].accent-range::-moz-range-thumb {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, white);
+  cursor: pointer;
+}
+input[type="range"].accent-range:focus-visible {
+  outline: none;
+}
+input[type="range"].accent-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+input[type="range"].accent-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+/* Full-width range when used in aligned form rows */
+input[type="range"].accent-range.accent-range-fill {
+  max-width: none;
+  width: 100%;
+}
+
+/* Slightly larger sliders / thumbs inside the Symbology pane */
+.symbology-pane input[type="range"].accent-range {
+  height: 14px;
+}
+.symbology-pane input[type="range"].accent-range::-webkit-slider-runnable-track {
+  height: 3px;
+}
+.symbology-pane input[type="range"].accent-range::-webkit-slider-thumb {
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+}
+.symbology-pane input[type="range"].accent-range::-moz-range-track {
+  height: 3px;
+}
+.symbology-pane input[type="range"].accent-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+}
+.symbology-pane input[type="checkbox"].accent-check {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Hide spinner arrows on all number inputs — type to edit */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Sheets cell editor — no Windows scrollbar / spin buttons in the cell */
+[data-edit-cell] {
+  overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+[data-edit-cell]::-webkit-scrollbar,
+[data-edit-cell]::-webkit-scrollbar-button,
+[data-edit-cell]::-webkit-inner-spin-button,
+[data-edit-cell]::-webkit-outer-spin-button {
+  display: none;
+  width: 0;
+  height: 0;
+  -webkit-appearance: none;
+}
+
+input[type="checkbox"].accent-check,
+input[type="radio"].accent-check {
+  accent-color: var(--accent);
+}
+
+/* Light outline checkbox for home project tables */
+input[type="checkbox"].soft-check {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0;
+  flex-shrink: 0;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 0.25rem;
+  background-color: #fafafa;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.65rem 0.65rem;
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+input[type="checkbox"].soft-check:hover {
+  border-color: #a1a1aa;
+  background-color: #f4f4f5;
+}
+input[type="checkbox"].soft-check:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+input[type="checkbox"].soft-check:indeterminate {
+  border-color: var(--accent-muted);
+  background-color: color-mix(in srgb, var(--accent) 18%, white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 8h8' stroke='%237c6bc7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+input[type="checkbox"].soft-check:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+.marketing-bg {
+  background-color: #f4f5f7;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 40%, #ffffff 0%, transparent 70%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
+.marketing-bg-flat {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px;
+}
+
+@keyframes research-ai-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes research-ai-assistant-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes research-ai-source-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.research-ai-source-enter {
+  animation: research-ai-source-in 0.45s ease-out both;
+}
+
+@keyframes research-ai-block-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.research-ai-block-enter {
+  animation: research-ai-block-in 0.5s ease-out both;
+}
+
+.research-ai-msg-enter {
+  animation: research-ai-msg-in 0.4s ease-out forwards;
+  opacity: 1;
+}
+
+.research-ai-assistant-enter {
+  animation: research-ai-assistant-in 0.65s ease-out forwards;
+  opacity: 1;
+}
+
+.research-ai-cite-mark {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  /* Connection yellow — not browser selection blue */
+  background: color-mix(in srgb, #f5c84b 55%, transparent);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 0.05em;
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, #e5a819 70%, transparent);
+}
+
+@keyframes footprint-load-slide {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
+}
+
+.footprint-load-bar {
+  animation: footprint-load-slide 0.9s ease-in-out infinite;
+}
+
+@keyframes board-offscreen-cue-pulse {
+  0%,
+  100% {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent),
+      0 1px 4px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.board-offscreen-cue {
+  animation: board-offscreen-cue-pulse 2.2s ease-in-out infinite;
+}
+
+/* Acting-layer selects — custom chevron so native arrow never overlaps titles */
+select.pane-acting-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%2371717a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.35rem center;
+  background-size: 0.75rem 0.75rem;
+  padding-right: 1.4rem;
+}
+select.pane-acting-select::-ms-expand {
+  display: none;
+}
+
+/* Source AI panes — keep scroll, hide visible scrollbar */
+.docs-ai-scroll {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.docs-ai-scroll::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
+.docs-ai-scroll::-webkit-scrollbar-thumb,
+.docs-ai-scroll::-webkit-scrollbar-track {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Bundle reader links — beat Tailwind preflight `a { color: inherit }`.
+   Use longhand text-decoration-* only (never mix with shorthand). */
+.docs-ai-bundle-prose a[href],
+.docs-ai-bundle-prose a.docs-ai-bundle-link {
+  color: #1d4ed8 !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: solid !important;
+  text-decoration-color: #1d4ed8 !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 2px;
+  font-weight: 400 !important;
+}
+.docs-ai-bundle-prose a[href]:hover,
+.docs-ai-bundle-prose a.docs-ai-bundle-link:hover {
+  color: #1e40af !important;
+}
+.docs-ai-bundle-prose a.docs-ai-bundle-link-external,
+.docs-ai-bundle-prose a[data-external="1"] {
+  color: #1d4ed8 !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: dotted !important;
+  text-decoration-color: #1d4ed8 !important;
+  text-decoration-thickness: 1px !important;
+}
+.docs-ai-bundle-prose a.docs-ai-bundle-link-external:hover,
+.docs-ai-bundle-prose a[data-external="1"]:hover {
+  color: #1e40af !important;
+}
+
+/* Bundle number highlights — background only; no padding (avoids layout shift) */
+.docs-ai-bundle-prose mark.docs-ai-number-mark {
+  background-color: #fde68a;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Heading + body share one editor so a drag can cover both. */
+.sm-rt-heading {
+  outline: none;
+}
+/* Absolute ghosts so the caret sits at the left, not after the grey hint. */
+.sm-rt-heading[data-empty="1"],
+[data-storymap-body][data-empty="1"] {
+  position: relative;
+  min-height: 1.2em;
+}
+.sm-rt-heading[data-empty="1"]::before,
+[data-storymap-body][data-empty="1"]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  color: rgb(161 161 170);
+  pointer-events: none;
+  user-select: none;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.sm-rt-heading[data-active="1"]::before,
+[data-storymap-body][data-active="1"]::before {
+  content: none;
+}
+/* Typing in the paragraph hides an unused New Heading ghost. */
+[data-storymap-text]:has([data-storymap-body][data-active="1"])
+  > .sm-rt-heading[data-empty="1"] {
+  display: none;
+}
+
+/* Storymap text blocks — Enter = paragraph gap; `-` / `1.` + space = list. */
+.sm-rt-flow > .sm-rt-p {
+  display: block;
+  margin: 0 0 0.55em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.sm-rt-flow > .sm-rt-h {
+  margin: 0.85em 0 0.28em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.sm-rt-flow > .sm-rt-h:first-child {
+  margin-top: 0;
+}
+.sm-rt-flow > .sm-rt-sh {
+  margin: 0.7em 0 0.22em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sm-rt-flow > .sm-rt-sh:first-child {
+  margin-top: 0;
+}
+.sm-rt-flow > .sm-rt-p:last-child {
+  margin-bottom: 0;
+}
+.sm-rt-flow > .sm-rt-li {
+  margin-bottom: 0.45em;
+  margin-left: 0.85em;
+  padding-left: 1.35em;
+  text-indent: -1.35em;
+}
+.sm-rt-flow > .sm-rt-li + .sm-rt-p:not(.sm-rt-li) {
+  margin-top: 0.85em;
+}
+
+/* Credits / Notes: wrap tighter than the gap between entries (no blank line). */
+.sm-rt-flow.sm-rt-credits > .sm-rt-p,
+.sm-rt-flow.sm-rt-credits > .sm-rt-li {
+  margin-bottom: var(--sm-credits-gap, 0.85em);
+  break-inside: avoid;
+}
+.sm-rt-flow.sm-rt-credits > .sm-rt-p:last-child,
+.sm-rt-flow.sm-rt-credits > .sm-rt-li:last-child {
+  margin-bottom: 0;
+}
+.sm-range-thin {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: #d4d4d8;
+}
+.sm-range-thin::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #0f766e;
+  cursor: pointer;
+}
+.sm-range-thin::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #0f766e;
+  cursor: pointer;
+}
+.sm-range-thin::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #d4d4d8;
+}
+[data-docs-href] {
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
+}
+[data-storymap-text][contenteditable] [data-docs-href] {
+  cursor: text;
+}
+.sm-rt-flow [data-citation-role="mark"] {
+  color: inherit;
+}
+
+/* Inline CSV download: file icon + bold title (not a pill / Excel glyph). */
+.sm-csv-chip {
+  display: inline;
+  vertical-align: baseline;
+  margin: 0 0.12em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  font-size: inherit;
+  line-height: inherit;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+.sm-csv-chip::before {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.35em;
+  vertical-align: -0.18em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M14 3v5h5'/%3E%3Ctext x='12' y='17.2' text-anchor='middle' font-size='6' font-weight='700' font-family='Arial,sans-serif' fill='black' stroke='none'%3ECSV%3C/text%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M14 3v5h5'/%3E%3Ctext x='12' y='17.2' text-anchor='middle' font-size='6' font-weight='700' font-family='Arial,sans-serif' fill='black' stroke='none'%3ECSV%3C/text%3E%3C/svg%3E") center / contain no-repeat;
+}
+.sm-csv-chip svg {
+  display: none;
+}
+.sm-rt-flow:not([contenteditable="true"]) .sm-csv-chip {
+  cursor: pointer;
+}
+.sm-rt-li .sm-csv-chip {
+  text-indent: 0;
+}
+
+/* Storymap stacked-row cells: share the row; ignore intrinsic image/map size. */
+.sm-story-cell {
+  position: relative;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  [data-storymap-row].sm-story-stacked > .sm-story-cell {
+    display: flex;
+    flex-direction: column;
+    flex: var(--sm-col, 1) 1 0%;
+    width: 0;
+  }
+}
+
+/* Inner gutter on a selected stacked Media block (not the page inset). */
+.sm-media-col-handle {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  z-index: 60;
+  width: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+.sm-media-col-handle-before {
+  left: -5px;
+}
+.sm-media-col-handle-after {
+  right: -5px;
+}
+.sm-media-col-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 999px;
+  background: #0f766e;
+  opacity: 0.55;
+}
+.sm-media-col-handle:hover::after,
+.sm-media-col-handle:focus-visible::after {
+  opacity: 1;
+}
+
+.sm-map-height-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  z-index: 80;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+.sm-map-height-handle::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 50%;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: #0f766e;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+  opacity: 1;
+}
+.sm-map-height-handle:hover::after,
+.sm-map-height-handle:focus-visible::after {
+  background: #0d9488;
+  height: 6px;
+  margin-top: -3px;
+}
+
+/**
+ * Small grab hands. The outer edge is one black pixel (the stock grey fringe
+ * doubled it). Finger and palm lines from the original cursor stay.
+ */
+:root {
+  --cursor-grab: url("/cursors/hand_grab.png") 13 13, grab;
+  --cursor-grabbing: url("/cursors/hand_grabbing.png") 13 13, grabbing;
+}
+
+.cursor-grab {
+  cursor: var(--cursor-grab);
+}
+.cursor-grabbing,
+.active\:cursor-grabbing:active {
+  cursor: var(--cursor-grabbing);
+}
+
+.maplibregl-canvas,
+.maplibregl-canvas-container,
+.maplibregl-canvas-container.maplibregl-interactive {
+  cursor: var(--cursor-grab);
+}
+.maplibregl-canvas:active,
+.maplibregl-canvas-container:active {
+  cursor: var(--cursor-grabbing);
+}
+/* MapLibre sets inline grab/grabbing. "grabbing" contains "grab" — exclude it.
+   Leave feature-hover `pointer` alone. */
+.maplibregl-canvas[style*="cursor: grab"]:not([style*="grabbing"]),
+.maplibregl-canvas[style*="cursor:grab"]:not([style*="grabbing"]),
+.maplibregl-canvas-container[style*="cursor: grab"]:not([style*="grabbing"]),
+.maplibregl-canvas-container[style*="cursor:grab"]:not([style*="grabbing"]) {
+  cursor: var(--cursor-grab) !important;
+}
+.maplibregl-canvas[style*="grabbing"],
+.maplibregl-canvas-container[style*="grabbing"] {
+  cursor: var(--cursor-grabbing) !important;
+}
+

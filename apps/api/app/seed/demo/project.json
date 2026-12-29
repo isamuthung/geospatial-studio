@@ -1,0 +1,941 @@
+{
+ "name": "Los Angeles County Power and Pollution",
+ "description": "Where power plants and transmission lines sit next to the communities that carry the most pollution. Uses CalEnviroScreen 4.0 and California Energy Commission data.",
+ "boundary": {
+  "catalogLayer": "LAY-L001",
+  "featureName": "Los Angeles"
+ },
+ "layers": [
+  {
+   "key": "tracts",
+   "catalogLayer": "LAY-EN001",
+   "title": "CalEnviroScreen 4.0"
+  },
+  {
+   "key": "lines",
+   "catalogLayer": "LAY-E001",
+   "title": "Transmission Lines"
+  },
+  {
+   "key": "plants",
+   "catalogLayer": "LAY-E002",
+   "title": "Power Plants"
+  }
+ ],
+ "tools": [],
+ "snapshot": {
+  "tabs": [
+   {
+    "id": "map-1",
+    "type": "map",
+    "title": "Map",
+    "closable": false,
+    "mapBlocks": [
+     {
+      "h": 106,
+      "w": 360,
+      "x": 1020,
+      "y": 448,
+      "id": "mb-map-1",
+      "role": null,
+      "type": "map",
+      "stack": [
+       {
+        "title": "Power Plants",
+        "visible": true,
+        "projectLayerId": "{{layer:plants}}"
+       },
+       {
+        "title": "Transmission Lines",
+        "visible": true,
+        "projectLayerId": "{{layer:lines}}"
+       },
+       {
+        "title": "CalEnviroScreen 4.0",
+        "visible": true,
+        "projectLayerId": "{{layer:tracts}}"
+       }
+      ],
+      "title": "Power and Pollution",
+      "basemap": "positron",
+      "useCarto": true,
+      "layerStyles": {
+       "{{layer:tracts}}": {
+        "mode": "bivariate",
+        "simple": {
+         "radius": 4.5,
+         "fillColor": "#3e769f",
+         "fillOpacity": 0.8,
+         "strokeColor": "#ffffff",
+         "strokeWidth": 0.25,
+         "strokeEnabled": true,
+         "strokeOpacity": 0.5
+        },
+        "geometry": "fill",
+        "graduated": {
+         "field": "PollutionP",
+         "field2": "PopCharP",
+         "method": "quantile",
+         "channel": "color",
+         "classes": 3,
+         "palette": [],
+         "paletteId": "biv-peacock-amethyst",
+         "legendTitle": "Pollution and vulnerability (state percentile)",
+         "defaultColor": "#fafafa",
+         "bivariateEdgesX": [
+          50,
+          75
+         ],
+         "bivariateEdgesY": [
+          50,
+          75
+         ],
+         "bivariateLabelX": "Pollution burden",
+         "bivariateLabelY": "Population vulnerability",
+         "bivariateClassesX": 3,
+         "bivariateClassesY": 3
+        },
+        "opacityMultiplier": 1
+       },
+       "{{layer:plants}}": {
+        "mode": "categorical",
+        "simple": {
+         "radius": 5,
+         "fillColor": "#3e769f",
+         "fillOpacity": 0.95,
+         "strokeColor": "#ffffff",
+         "strokeWidth": 1,
+         "strokeEnabled": true,
+         "strokeOpacity": 1
+        },
+        "geometry": "circle",
+        "categorical": {
+         "field": "EnergyGroup",
+         "colors": {
+          "Wind": "#06b6d4",
+          "Hydro": "#2563eb",
+          "Other": "#71717a",
+          "Solar": "#facc15",
+          "Natural gas": "#dc2626",
+          "Battery storage": "#16a34a",
+          "Biogas and waste": "#92400e"
+         },
+         "assignment": "custom",
+         "legendTitle": "Main energy source",
+         "valueStyles": {
+          "Wind": {
+           "radius": 5,
+           "fillColor": "#06b6d4",
+           "fillOpacity": 0.95,
+           "strokeColor": "#ffffff",
+           "strokeWidth": 1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Hydro": {
+           "radius": 5,
+           "fillColor": "#2563eb",
+           "fillOpacity": 0.95,
+           "strokeColor": "#ffffff",
+           "strokeWidth": 1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Other": {
+           "radius": 5,
+           "fillColor": "#71717a",
+           "fillOpacity": 0.95,
+           "strokeColor": "#ffffff",
+           "strokeWidth": 1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Solar": {
+           "radius": 5,
+           "fillColor": "#facc15",
+           "fillOpacity": 0.95,
+           "strokeColor": "#ffffff",
+           "strokeWidth": 1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Natural gas": {
+           "radius": 5,
+           "fillColor": "#dc2626",
+           "fillOpacity": 0.95,
+           "strokeColor": "#ffffff",
+           "strokeWidth": 1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Battery storage": {
+           "radius": 5,
+           "fillColor": "#16a34a",
+           "fillOpacity": 0.95,
+           "strokeColor": "#ffffff",
+           "strokeWidth": 1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Biogas and waste": {
+           "radius": 5,
+           "fillColor": "#92400e",
+           "fillOpacity": 0.95,
+           "strokeColor": "#ffffff",
+           "strokeWidth": 1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          }
+         },
+         "defaultColor": "#71717a"
+        },
+        "opacityMultiplier": 1
+       },
+       "{{layer:lines}}": {
+        "mode": "categorical",
+        "simple": {
+         "radius": 4.5,
+         "fillColor": "#3e769f",
+         "fillOpacity": 0.8,
+         "strokeColor": "#3f3f46",
+         "strokeWidth": 1,
+         "strokeEnabled": true,
+         "strokeOpacity": 1
+        },
+        "geometry": "line",
+        "categorical": {
+         "field": "VoltageClass",
+         "colors": {
+          "500 kV": "#09090b",
+          "33 to 69 kV": "#a1a1aa",
+          "Not recorded": "#d4d4d8",
+          "115 to 138 kV": "#71717a",
+          "220 to 287 kV": "#3f3f46"
+         },
+         "assignment": "custom",
+         "legendTitle": "Voltage",
+         "valueStyles": {
+          "500 kV": {
+           "fillColor": "#09090b",
+           "strokeColor": "#09090b",
+           "strokeWidth": 2.6,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "33 to 69 kV": {
+           "fillColor": "#a1a1aa",
+           "strokeColor": "#a1a1aa",
+           "strokeWidth": 0.7,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Not recorded": {
+           "fillColor": "#d4d4d8",
+           "strokeColor": "#d4d4d8",
+           "strokeWidth": 0.7,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "115 to 138 kV": {
+           "fillColor": "#71717a",
+           "strokeColor": "#71717a",
+           "strokeWidth": 1.1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "220 to 287 kV": {
+           "fillColor": "#3f3f46",
+           "strokeColor": "#3f3f46",
+           "strokeWidth": 1.7,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          }
+         },
+         "defaultColor": "#71717a"
+        },
+        "opacityMultiplier": 1
+       }
+      },
+      "blockOpacity": {
+       "{{layer:plants}}": 0.95
+      },
+      "cursorFormat": "lnglat",
+      "overlayLayerIds": [
+       "{{layer:plants}}",
+       "{{layer:lines}}",
+       "{{layer:tracts}}"
+      ],
+      "pointSizePreset": 2,
+      "coordinateSystem": "web_mercator"
+     }
+    ],
+    "layerBlocks": [
+     {
+      "h": 52,
+      "w": 340,
+      "x": 1396,
+      "y": 568,
+      "id": "lb-3cb9a53541",
+      "kind": "catalog",
+      "type": "layer",
+      "title": "CalEnviroScreen 4.0",
+      "status": "clipped",
+      "layerId": "LAY-EN001",
+      "sourceId": "59843455-ed1e-4682-af28-c6778101042b",
+      "condition": null,
+      "dimension": "environment",
+      "showOnMap": false,
+      "detailsOpen": false,
+      "sourceTitle": null,
+      "sourceLayerId": null,
+      "derivedLayerId": null,
+      "projectLayerId": "{{layer:tracts}}"
+     },
+     {
+      "h": 52,
+      "w": 340,
+      "x": 1396,
+      "y": 508,
+      "id": "lb-c740fbcb16",
+      "kind": "catalog",
+      "type": "layer",
+      "title": "Transmission Lines",
+      "status": "clipped",
+      "layerId": "LAY-E001",
+      "sourceId": "564687a8-9bbe-4b4c-9c9d-f0fd0312e1f2",
+      "condition": null,
+      "dimension": "energy",
+      "showOnMap": false,
+      "detailsOpen": false,
+      "sourceTitle": null,
+      "sourceLayerId": null,
+      "derivedLayerId": null,
+      "projectLayerId": "{{layer:lines}}"
+     },
+     {
+      "h": 52,
+      "w": 340,
+      "x": 1396,
+      "y": 448,
+      "id": "lb-3f97c07b36",
+      "kind": "catalog",
+      "type": "layer",
+      "title": "Power Plants",
+      "status": "clipped",
+      "layerId": "LAY-E002",
+      "sourceId": "fee44f3a-1a68-48ad-9e7f-5547c9b13f41",
+      "condition": null,
+      "dimension": "energy",
+      "showOnMap": false,
+      "detailsOpen": false,
+      "sourceTitle": null,
+      "sourceLayerId": null,
+      "derivedLayerId": null,
+      "projectLayerId": "{{layer:plants}}"
+     }
+    ],
+    "otherBlocks": [
+     {
+      "h": 260,
+      "w": 360,
+      "x": 1020,
+      "y": 650,
+      "id": "cb-capacity",
+      "type": "chart",
+      "field": "EnergyGroup",
+      "style": {
+       "title": "Capacity by energy source",
+       "palette": [
+        "#3f3f46"
+       ],
+       "subtitle": "Megawatts, plants that are not retired",
+       "fontFamily": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+       "xAxisTitle": "",
+       "yAxisTitle": "MW",
+       "borderColor": "#e5e7eb",
+       "borderWidth": 0,
+       "transparent": false,
+       "seriesColors": {
+        "Wind": "#06b6d4",
+        "Hydro": "#2563eb",
+        "Other": "#71717a",
+        "Solar": "#facc15",
+        "Natural gas": "#dc2626",
+        "Battery storage": "#16a34a",
+        "Biogas and waste": "#92400e"
+       },
+       "ticksVisible": true,
+       "labelFontSize": 11,
+       "legendVisible": false,
+       "titleFontSize": 13,
+       "backgroundColor": "#ffffff",
+       "showValueLabels": true,
+       "gridlinesVisible": true,
+       "hiddenCategories": []
+      },
+      "title": "Capacity by energy source",
+      "chartType": "bar",
+      "valueField": "Capacity_Latest",
+      "chartConfig": {
+       "series": [
+        {
+         "color": "#3f3f46",
+         "field": "Capacity_Latest",
+         "label": "MW"
+        }
+       ],
+       "xField": "EnergyGroup",
+       "chartType": "bar",
+       "switchRowsCols": false,
+       "useColAAsLabels": true,
+       "useRow1AsHeaders": true
+      },
+      "categoryField": "EnergyGroup",
+      "projectLayerId": "{{layer:plants}}"
+     },
+     {
+      "h": 260,
+      "w": 360,
+      "x": 1396,
+      "y": 650,
+      "id": "cb-count",
+      "type": "chart",
+      "field": "EnergyGroup",
+      "style": {
+       "title": "Plants by energy source",
+       "palette": [
+        "#3f3f46"
+       ],
+       "subtitle": "Number of plants, not retired",
+       "fontFamily": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+       "xAxisTitle": "",
+       "yAxisTitle": "Plants",
+       "borderColor": "#e5e7eb",
+       "borderWidth": 0,
+       "transparent": false,
+       "seriesColors": {
+        "Wind": "#06b6d4",
+        "Hydro": "#2563eb",
+        "Other": "#71717a",
+        "Solar": "#facc15",
+        "Natural gas": "#dc2626",
+        "Battery storage": "#16a34a",
+        "Biogas and waste": "#92400e"
+       },
+       "ticksVisible": true,
+       "labelFontSize": 11,
+       "legendVisible": false,
+       "titleFontSize": 13,
+       "backgroundColor": "#ffffff",
+       "showValueLabels": true,
+       "gridlinesVisible": true,
+       "hiddenCategories": []
+      },
+      "title": "Plants by energy source",
+      "chartType": "bar",
+      "valueField": "__count__",
+      "chartConfig": {
+       "series": [
+        {
+         "color": "#3f3f46",
+         "field": "__count__",
+         "label": "Plants"
+        }
+       ],
+       "xField": "EnergyGroup",
+       "chartType": "bar",
+       "switchRowsCols": false,
+       "useColAAsLabels": true,
+       "useRow1AsHeaders": true
+      },
+      "categoryField": "EnergyGroup",
+      "projectLayerId": "{{layer:plants}}"
+     }
+    ]
+   },
+   {
+    "id": "tab-design-demo",
+    "type": "design",
+    "title": "Layout",
+    "design": {
+     "view": {
+      "snap": true,
+      "zoom": 1,
+      "inset": 24,
+      "gridSize": 8,
+      "showGrid": false,
+      "pageColor": "#ffffff",
+      "showMargins": false
+     },
+     "blocks": [
+      {
+       "id": "map-demo01",
+       "type": "map-embed",
+       "frame": {
+        "x": 48,
+        "y": 110,
+        "width": 528,
+        "height": 494
+       },
+       "camera": {
+        "zoom": 7.85,
+        "center": [
+         -118.42,
+         34.26
+        ]
+       },
+       "mapBlockId": "mb-map-1",
+       "showLabels": true
+      },
+      {
+       "id": "tx-demo02",
+       "role": "title",
+       "type": "text",
+       "align": "left",
+       "color": "#18181b",
+       "frame": {
+        "x": 48,
+        "y": 28,
+        "width": 864,
+        "height": 40
+       },
+       "content": "Power and pollution in Los Angeles County",
+       "fontSize": 24,
+       "fontFamily": "sans",
+       "fontWeight": 600,
+       "lineHeight": 1.2
+      },
+      {
+       "id": "tx-demo03",
+       "role": "subheading",
+       "type": "text",
+       "align": "left",
+       "color": "#3f3f46",
+       "frame": {
+        "x": 48,
+        "y": 84,
+        "width": 864,
+        "height": 24
+       },
+       "content": "27 of 35 natural gas plants, with 99% of gas capacity, are in California's most polluted quarter of tracts.",
+       "fontSize": 13,
+       "fontFamily": "sans",
+       "fontWeight": 500,
+       "lineHeight": 1.35
+      },
+      {
+       "id": "mc-demo04",
+       "type": "map-chrome",
+       "frame": {
+        "x": 592,
+        "y": 110,
+        "width": 320,
+        "height": 280
+       },
+       "chrome": "legend",
+       "variant": "stacked",
+       "mapBlockId": "mb-map-1",
+       "chromeOptions": {
+        "title": "Legend",
+        "cellSize": 16,
+        "showAxes": true,
+        "alignment": "left",
+        "showTitle": false,
+        "contentSize": 10,
+        "legendScope": "combined",
+        "showLowHigh": true,
+        "transparent": true,
+        "verticalAlign": "top",
+        "preferBivariate": true,
+        "showLayerTitles": true,
+        "labelsOnlyExport": false,
+        "layerTitleOverrides": {}
+       }
+      },
+      {
+       "id": "as-demo05",
+       "kind": "chart",
+       "type": "asset-embed",
+       "frame": {
+        "x": 52,
+        "y": 452,
+        "width": 296,
+        "height": 150
+       },
+       "sourceBlockId": "cb-capacity"
+      },
+      {
+       "id": "mc-demo06",
+       "type": "map-chrome",
+       "frame": {
+        "x": 48,
+        "y": 616,
+        "width": 240,
+        "height": 40
+       },
+       "chrome": "scale-bar",
+       "variant": "bar",
+       "mapBlockId": "mb-map-1",
+       "chromeOptions": {
+        "units": "auto",
+        "alignment": "left",
+        "transparent": true,
+        "verticalAlign": "bottom"
+       }
+      },
+      {
+       "id": "mc-demo07",
+       "type": "map-chrome",
+       "frame": {
+        "x": 304,
+        "y": 622,
+        "width": 608,
+        "height": 44
+       },
+       "chrome": "credits",
+       "variant": "text",
+       "mapBlockId": "mb-map-1",
+       "chromeOptions": {
+        "text": "Data: CalEnviroScreen 4.0, OEHHA (2021); power plants and transmission lines, California Energy Commission. Percentiles compare all California tracts. White tracts have no score. Santa Catalina and San Clemente islands are not shown.",
+        "fontSize": 8,
+        "alignment": "left",
+        "transparent": true
+       }
+      }
+     ],
+     "format": "frame",
+     "version": 1,
+     "storymap": null,
+     "pageWidth": 960,
+     "pageHeight": 720,
+     "pageSizeId": "standard-4-3",
+     "storymapId": null,
+     "templateMeta": null,
+     "citationStyle": "apa"
+    },
+    "closable": true,
+    "mapBlocks": [],
+    "layerBlocks": [],
+    "otherBlocks": []
+   }
+  ],
+  "board": {
+   "panX": -996,
+   "panY": -424,
+   "zoom": 1
+  },
+  "mapUi": {
+   "stackOrder": [
+    "{{layer:plants}}",
+    "{{layer:lines}}",
+    "{{layer:tracts}}"
+   ],
+   "layerStyles": {
+    "{{layer:tracts}}": {
+     "mode": "bivariate",
+     "simple": {
+      "radius": 4.5,
+      "fillColor": "#3e769f",
+      "fillOpacity": 0.8,
+      "strokeColor": "#ffffff",
+      "strokeWidth": 0.25,
+      "strokeEnabled": true,
+      "strokeOpacity": 0.5
+     },
+     "geometry": "fill",
+     "graduated": {
+      "field": "PollutionP",
+      "field2": "PopCharP",
+      "method": "quantile",
+      "channel": "color",
+      "classes": 3,
+      "palette": [],
+      "paletteId": "biv-peacock-amethyst",
+      "legendTitle": "Pollution and vulnerability (state percentile)",
+      "defaultColor": "#fafafa",
+      "bivariateEdgesX": [
+       50,
+       75
+      ],
+      "bivariateEdgesY": [
+       50,
+       75
+      ],
+      "bivariateLabelX": "Pollution burden",
+      "bivariateLabelY": "Population vulnerability",
+      "bivariateClassesX": 3,
+      "bivariateClassesY": 3
+     },
+     "opacityMultiplier": 1
+    },
+    "{{layer:plants}}": {
+     "mode": "categorical",
+     "simple": {
+      "radius": 5,
+      "fillColor": "#3e769f",
+      "fillOpacity": 0.95,
+      "strokeColor": "#ffffff",
+      "strokeWidth": 1,
+      "strokeEnabled": true,
+      "strokeOpacity": 1
+     },
+     "geometry": "circle",
+     "categorical": {
+      "field": "EnergyGroup",
+      "colors": {
+       "Wind": "#06b6d4",
+       "Hydro": "#2563eb",
+       "Other": "#71717a",
+       "Solar": "#facc15",
+       "Natural gas": "#dc2626",
+       "Battery storage": "#16a34a",
+       "Biogas and waste": "#92400e"
+      },
+      "assignment": "custom",
+      "legendTitle": "Main energy source",
+      "valueStyles": {
+       "Wind": {
+        "radius": 5,
+        "fillColor": "#06b6d4",
+        "fillOpacity": 0.95,
+        "strokeColor": "#ffffff",
+        "strokeWidth": 1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Hydro": {
+        "radius": 5,
+        "fillColor": "#2563eb",
+        "fillOpacity": 0.95,
+        "strokeColor": "#ffffff",
+        "strokeWidth": 1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Other": {
+        "radius": 5,
+        "fillColor": "#71717a",
+        "fillOpacity": 0.95,
+        "strokeColor": "#ffffff",
+        "strokeWidth": 1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Solar": {
+        "radius": 5,
+        "fillColor": "#facc15",
+        "fillOpacity": 0.95,
+        "strokeColor": "#ffffff",
+        "strokeWidth": 1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Natural gas": {
+        "radius": 5,
+        "fillColor": "#dc2626",
+        "fillOpacity": 0.95,
+        "strokeColor": "#ffffff",
+        "strokeWidth": 1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Battery storage": {
+        "radius": 5,
+        "fillColor": "#16a34a",
+        "fillOpacity": 0.95,
+        "strokeColor": "#ffffff",
+        "strokeWidth": 1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Biogas and waste": {
+        "radius": 5,
+        "fillColor": "#92400e",
+        "fillOpacity": 0.95,
+        "strokeColor": "#ffffff",
+        "strokeWidth": 1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       }
+      },
+      "defaultColor": "#71717a"
+     },
+     "opacityMultiplier": 1
+    },
+    "{{layer:lines}}": {
+     "mode": "categorical",
+     "simple": {
+      "radius": 4.5,
+      "fillColor": "#3e769f",
+      "fillOpacity": 0.8,
+      "strokeColor": "#3f3f46",
+      "strokeWidth": 1,
+      "strokeEnabled": true,
+      "strokeOpacity": 1
+     },
+     "geometry": "line",
+     "categorical": {
+      "field": "VoltageClass",
+      "colors": {
+       "500 kV": "#09090b",
+       "33 to 69 kV": "#a1a1aa",
+       "Not recorded": "#d4d4d8",
+       "115 to 138 kV": "#71717a",
+       "220 to 287 kV": "#3f3f46"
+      },
+      "assignment": "custom",
+      "legendTitle": "Voltage",
+      "valueStyles": {
+       "500 kV": {
+        "fillColor": "#09090b",
+        "strokeColor": "#09090b",
+        "strokeWidth": 2.6,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "33 to 69 kV": {
+        "fillColor": "#a1a1aa",
+        "strokeColor": "#a1a1aa",
+        "strokeWidth": 0.7,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Not recorded": {
+        "fillColor": "#d4d4d8",
+        "strokeColor": "#d4d4d8",
+        "strokeWidth": 0.7,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "115 to 138 kV": {
+        "fillColor": "#71717a",
+        "strokeColor": "#71717a",
+        "strokeWidth": 1.1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "220 to 287 kV": {
+        "fillColor": "#3f3f46",
+        "strokeColor": "#3f3f46",
+        "strokeWidth": 1.7,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       }
+      },
+      "defaultColor": "#71717a"
+     },
+     "opacityMultiplier": 1
+    }
+   },
+   "showMapLabels": true,
+   "hideOutsideStudyArea": false,
+   "showStudyAreaBoundary": true,
+   "highlightedFeatureIndicesByLayer": {}
+  },
+  "panes": {
+   "symbology": {
+    "geometry": {
+     "h": 580,
+     "w": 560,
+     "x": 48,
+     "y": 72
+    },
+    "placement": "closed",
+    "actingLayerId": null
+   },
+   "spatial-tools": {
+    "lastRun": null,
+    "geometry": {
+     "h": 460,
+     "w": 380,
+     "x": 10000,
+     "y": 72
+    },
+    "jobDraft": null,
+    "placement": "closed",
+    "activeToolId": null,
+    "actingLayerId": null,
+    "geometryPlaced": false
+   }
+  },
+  "version": 2,
+  "viewMode": "split",
+  "mapCamera": {
+   "zoom": 8.6,
+   "center": [
+    -118.25,
+    34.15
+   ]
+  },
+  "tabSplits": [],
+  "workflows": [],
+  "activeTabId": "map-1",
+  "libraryTabs": [],
+  "chromeDensity": "compact",
+  "docsAiLibrary": [],
+  "editorLibrary": [],
+  "savedMapViews": [],
+  "useFieldAlias": true,
+  "defaultBasemap": "positron",
+  "libraryFolders": [
+   {
+    "id": "lf-d9b03970",
+    "kind": null,
+    "name": "Frame · Layout",
+    "origin": null,
+    "entryId": null,
+    "starred": false,
+    "corpusId": null,
+    "keywords": [],
+    "parentId": null,
+    "updatedAt": "2026-12-29T13:21:23.695Z",
+    "designTabId": "tab-design-demo"
+   }
+  ],
+  "locateProvider": "places_then_nominatim",
+  "researchEffort": "standard",
+  "attributeTables": [],
+  "boardRemovedIds": [],
+  "activeMapBlockId": null,
+  "activeWorkflowId": "wf-dee6ab66",
+  "citationsLibrary": [],
+  "mapTabOpensSplit": true,
+  "numberDateFormat": "us",
+  "coordinateDisplay": "decimal",
+  "designZoomStepped": true,
+  "docsShowWordCount": true,
+  "measurementSystem": "imperial",
+  "spellCheckEnabled": true,
+  "sourceAiBundlePdfs": false,
+  "zoomOnFeatureClick": true,
+  "seenServiceLayerIds": [],
+  "showAutomationHints": false,
+  "symbologyOpensSplit": true,
+  "citationDestFolderId": "lf-d9b03970",
+  "seededFromOnboarding": false,
+  "defaultDesignPageSize": "follow",
+  "featureClickZoomNudge": 1.5,
+  "removedProjectLayerIds": [],
+  "searchAiTestSampleMode": "percent",
+  "workspaceVectorBasemap": "carto",
+  "designTabOpensBoardFull": true,
+  "searchAiTestSampleCount": 10,
+  "searchAiTestSamplePercent": 3,
+  "analysisSheetsOpensBoardFull": true
+ },
+ "workflows": [
+  {
+   "clientId": "wf-dee6ab66",
+   "name": "Los Angeles County Power and Pollution Workflow",
+   "definition": {
+    "library": {
+     "format": "frame",
+     "status": "draft",
+     "lastRunAt": null,
+     "projectName": "Los Angeles County Power and Pollution",
+     "lastRunStatus": null
+    }
+   }
+  }
+ ]
+}
