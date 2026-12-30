@@ -23,6 +23,9 @@ Open <http://localhost:3400>. The first start downloads and builds everything, w
 takes several minutes. Later starts take seconds. Your work is kept in Docker volumes,
 so it survives `docker compose down`. Adding `-v` deletes it.
 
+**Using Claude Code or another coding agent?** Give it this repository's address and ask it
+to run the app. [CLAUDE.md](CLAUDE.md) has the steps, common problems, and what not to delete.
+
 ## The demo project
 
 **Los Angeles County Power and Pollution** is there when you first open the app. It
@@ -87,8 +90,8 @@ Everything is optional. Copy `.env.example` to `.env`, edit it, and run
 | `DB_SHARED_BUFFERS` | Give the database more memory for large layers. |
 | `OPENAI_API_KEY` | Let the catalog suggest field names and descriptions. |
 
-**Keep it private.** There is no sign-in, so the app only answers on this computer. Before
-you put it behind a proxy, set `APP_PASSWORD` and `WEB_URL`, and use HTTPS.
+**Keep it private.** There is no sign-in, so the app only answers on this computer. To
+reach it from elsewhere, [put it on a server](docs/hosting.md) with a password and HTTPS.
 
 **Internet use.** Your data stays on your computer. The app fetches basemap tiles, and
 contacts another service only when you use a feature that needs one, such as an
@@ -109,7 +112,7 @@ measurements that must be exact. Counties cover the whole state. Basemap: OpenFr
 
 ## Development
 
-[How it is built](docs/architecture.md) · [Plug-in contract](docs/PLUGIN_CONTRACT.md)
+[How it is built](docs/architecture.md) · [Put it on a server](docs/hosting.md) · [Plug-in contract](docs/PLUGIN_CONTRACT.md)
 
 ```
 cd apps/web && npm ci && npm test && npx tsc --noEmit

@@ -1,0 +1,27 @@
+# Adds HTTPS and a required password, for running the app on a server.
+# See docs/hosting.md. Not needed on your own computer.
+services:
+  api:
+    environment:
+      WEB_URL: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+
+  web:
+    environment:
+      WEB_URL: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in .env}
+
+  # Gets and renews the HTTPS certificate by itself.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${APP_DOMAIN:?Set APP_DOMAIN in .env}", "--to", "web:3000"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - proxydata:/data
+    depends_on:
+      - web
+
+volumes:
+  proxydata:

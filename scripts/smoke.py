@@ -1,17 +1,22 @@
 """Check that a running install answers and has its demo project.
 
-    python scripts/smoke.py [--web http://127.0.0.1:3400]
+    python scripts/smoke.py [--web http://127.0.0.1:3400] [--password ...]
 """
-import argparse, gzip, json, sys, urllib.error, urllib.request
+import argparse, base64, gzip, json, sys, urllib.error, urllib.request
 
 p = argparse.ArgumentParser()
 p.add_argument("--web", default="http://127.0.0.1:3400")
-web = p.parse_args().web.rstrip("/")
+p.add_argument("--password", default="", help="APP_PASSWORD, when one is set")
+args = p.parse_args()
+web = args.web.rstrip("/")
+login = {}
+if args.password:
+    login["Authorization"] = "Basic " + base64.b64encode(f"me:{args.password}".encode()).decode()
 failed = 0
 
 
 def fetch(path, headers=None, method="GET"):
-    request = urllib.request.Request(web + path, headers=headers or {}, method=method)
+    request = urllib.request.Request(web + path, headers={**login, **(headers or {})}, method=method)
     try:
         with urllib.request.urlopen(request, timeout=60) as r:
             data = r.read()
