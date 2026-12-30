@@ -38,7 +38,7 @@ in the most polluted quarter of the state.
 
 | Tab | What it shows |
 | --- | --- |
-| Map | The three layers. Bigger dots are bigger power plants, and lines run from yellow to dark red as voltage rises. Tracts use a two-way color key: pollution one way, vulnerability the other. |
+| Map | The three layers. Power plants are greens and teals, and bigger dots are bigger plants. Lines run from yellow to dark red as voltage rises. Tracts use a two-way color key: pollution one way, vulnerability the other. |
 | Layout | A finished page with a title, map, legend, scale bar and chart. Export it as PDF, PNG or JPEG. |
 
 ![The demo layout](docs/images/layout.jpg)

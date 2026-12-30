@@ -38,6 +38,7 @@ def fill_tokens(text: str, tokens: dict[str, str]) -> str:
 
 async def create(spec: dict[str, Any]) -> UUID | None:
     from app.routers.projects import onboard_project
+    from app.services.card_template import parse_card_template
     from app.services.clip import clip_project_layers
     from app.services.spatial_ops import run_spatial_tool
 
@@ -76,6 +77,7 @@ async def create(spec: dict[str, Any]) -> UUID | None:
         for layer in spec["layers"]:
             row = by_source[layer["catalogLayer"]]
             row.display_title = layer["title"]
+            row.card_template = parse_card_template(layer.get("card"))
             ids[layer["key"]] = row.id
         await clip_project_layers(db, project, list(ids.values()))
 
@@ -167,6 +169,9 @@ async def export(name: str) -> None:
                 text = text.replace(str(layer.id), "{{layer:" + known[layer.display_title] + "}}")
             return json.loads(text)
 
+        cards = {layer.display_title: layer.card_template for layer in layers}
+        for row in spec["layers"]:
+            row["card"] = cards.get(row["title"])
         spec["snapshot"] = tokenise(state.snapshot)
         spec["workflows"] = [
             {"clientId": f.client_id, "name": f.name, "definition": tokenise(f.definition)}

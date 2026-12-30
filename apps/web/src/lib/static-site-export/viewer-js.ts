@@ -429,20 +429,19 @@ export function staticExportViewerJs(): string {
     if (!card) return;
     var drawn = renderCardTemplate(template, props || {}, layerTitle);
     if (drawn) {
-      card.classList.add("is-template");
       var titleEl = card.querySelector(".map-inspect-title");
       var layerEl = card.querySelector(".map-inspect-layer");
       var body = card.querySelector(".map-inspect-body");
       if (titleEl) titleEl.textContent = drawn.title;
       if (layerEl) {
-        layerEl.textContent = drawn.subheader || layerTitle || "";
-        layerEl.hidden = !(drawn.subheader || layerTitle);
+        var under = drawn.subheader || (drawn.title === layerTitle ? "" : layerTitle) || "";
+        layerEl.textContent = under;
+        layerEl.hidden = !under;
       }
       if (body) body.innerHTML = drawn.html;
       card.hidden = false;
       return;
     }
-    card.classList.remove("is-template");
     var entries = inspectEntries(props, fieldKeys);
     var titleEl = card.querySelector(".map-inspect-title");
     var layerEl = card.querySelector(".map-inspect-layer");
@@ -466,6 +465,17 @@ export function staticExportViewerJs(): string {
       }
     }
     card.hidden = false;
+  }
+  // Below this width the feature table and the map key would cover each other,
+  // so opening one closes the other.
+  function tooNarrowForBoth(shell) {
+    return !!shell && shell.clientWidth < 620;
+  }
+  function closeLegendFor(card) {
+    var shell = card && card.parentNode;
+    if (!tooNarrowForBoth(shell)) return;
+    var open = shell.querySelector(".map-legend-wrap.open .map-legend-btn");
+    if (open) open.click();
   }
   function hideInspectCard(card) {
     if (card) card.hidden = true;
@@ -503,7 +513,9 @@ export function staticExportViewerJs(): string {
       }
       if (map.getLayer(sid + "-pt")) {
         var box = [[point.x - pad, point.y - pad], [point.x + pad, point.y + pad]];
-        var ph = map.queryRenderedFeatures(box, { layers: [sid + "-pt"] });
+        // The dot under the pointer wins; the margin only helps with near misses.
+        var ph = map.queryRenderedFeatures(point, { layers: [sid + "-pt"] });
+        if (!ph.length) ph = map.queryRenderedFeatures(box, { layers: [sid + "-pt"] });
         if (ph.length) {
           return { overlay: ov, properties: lookupOverlayProps(ov, ph[0]) };
         }
@@ -752,6 +764,26 @@ export function staticExportViewerJs(): string {
     return spec;
   }
 
+  function overlayBounds(overlays) {
+    var b = new window.maplibregl.LngLatBounds();
+    function reach(c) {
+      if (!Array.isArray(c)) return;
+      if (typeof c[0] === "number") b.extend([c[0], c[1]]);
+      else c.forEach(reach);
+    }
+    try {
+      (overlays || []).forEach(function (ov) {
+        (ov && ov.data && ov.data.features || []).forEach(function (f) {
+          var g = f.geometry;
+          if (!g) return;
+          (g.type === "GeometryCollection" ? g.geometries || [] : [g]).forEach(function (part) {
+            reach(part.coordinates);
+          });
+        });
+      });
+    } catch (e) { return null; }
+    return b.isEmpty() ? null : b;
+  }
   function mountMap(el, spec) {
     if (!window.maplibregl || !el) return;
     var labels = spec.showLabels !== false;
@@ -769,8 +801,13 @@ export function staticExportViewerJs(): string {
       },
       layers: [{ id: "basemap", type: "raster", source: "basemap" }]
     };
+    var whole = spec.fit ? overlayBounds(spec.overlays) : null;
+    var fitOptions = { padding: 32, maxZoom: 12, duration: 0 };
+    // Starting on the data avoids a first look at the whole country.
     var map = new window.maplibregl.Map({
       container: el,
+      bounds: whole || undefined,
+      fitBoundsOptions: fitOptions,
       style: style,
       center: spec.center || [-98, 39],
       zoom: spec.zoom == null ? 3 : spec.zoom,
@@ -779,6 +816,10 @@ export function staticExportViewerJs(): string {
     map.addControl(new window.maplibregl.NavigationControl({ showCompass: false }), "top-right");
     if (spec.scaleBar) {
       map.addControl(new window.maplibregl.ScaleControl({ unit: "imperial" }), "bottom-right");
+    }
+    // A page opened in a background tab or a hidden frame has no size to fit to yet.
+    if (whole && (el.clientWidth < 80 || el.clientHeight < 80)) {
+      map.once("resize", function () { map.fitBounds(whole, fitOptions); });
     }
     if (el.parentNode) el.parentNode._giMap = map;
     fillMapLegend(el, spec.overlays);
@@ -908,26 +949,6 @@ export function staticExportViewerJs(): string {
           );
         }
       });
-      if (spec.fit && spec.overlays && spec.overlays.length) {
-        try {
-          var b = new window.maplibregl.LngLatBounds();
-          var reach = function (c) {
-            if (!Array.isArray(c)) return;
-            if (typeof c[0] === "number") b.extend([c[0], c[1]]);
-            else c.forEach(reach);
-          };
-          spec.overlays.forEach(function (ov) {
-            (ov.data && ov.data.features || []).forEach(function (f) {
-              var g = f.geometry;
-              if (!g) return;
-              (g.type === "GeometryCollection" ? g.geometries || [] : [g]).forEach(function (part) {
-                reach(part.coordinates);
-              });
-            });
-          });
-          if (!b.isEmpty()) map.fitBounds(b, { padding: 32, maxZoom: 12, duration: 0 });
-        } catch (e) {}
-      }
     });
     var card = el.parentNode && el.parentNode.querySelector
       ? el.parentNode.querySelector(".map-inspect")
@@ -941,6 +962,7 @@ export function staticExportViewerJs(): string {
       var title = (hit.overlay && (hit.overlay.title || hit.overlay.layerTitle)) || "Layer";
       var template = hit.overlay && (hit.overlay.cardTemplate || (hit.overlay.inspect && hit.overlay.inspect.cardTemplate));
       setInspectCard(card, title, hit.properties, hit.overlay && hit.overlay.fieldKeys, template);
+      closeLegendFor(card);
     });
   }
   function overlaysForMap(board, mapId, visibleLayerIds) {
@@ -1035,6 +1057,8 @@ export function staticExportViewerJs(): string {
           if (on) panel.removeAttribute("hidden");
           else panel.setAttribute("hidden", "");
         }
+        var shell = btn.closest(".map-shell");
+        if (on && tooNarrowForBoth(shell)) hideInspectCard(shell.querySelector(".map-inspect"));
       });
     });
     Array.prototype.forEach.call(root.querySelectorAll(".map-inspect-close"), function (btn) {

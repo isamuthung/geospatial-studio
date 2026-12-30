@@ -35,3 +35,12 @@ test("the exported page holds the same data and cannot be broken by a title", ()
     JSON.parse(file("data/publication.json")),
   );
 });
+
+test("the feature table and the map key open on opposite sides", () => {
+  const html = file("index.html");
+  const table = html.match(/\.map-inspect \{([^}]*)\}/)?.[1] ?? "";
+  const key = html.match(/\.map-credit \{([^}]*)\}/)?.[1] ?? "";
+  assert.match(table, /right:/);
+  assert.doesNotMatch(table, /left:/);
+  assert.match(key, /left:/);
+});

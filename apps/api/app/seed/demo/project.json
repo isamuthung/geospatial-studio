@@ -9,17 +9,123 @@
   {
    "key": "tracts",
    "catalogLayer": "LAY-EN001",
-   "title": "CalEnviroScreen 4.0"
+   "title": "CalEnviroScreen 4.0",
+   "card": {
+    "blocks": [
+     {
+      "id": "b1",
+      "type": "fields",
+      "items": [
+       {
+        "field": "tract",
+        "label": "Census tract"
+       },
+       {
+        "field": "ACS2019TotalPop",
+        "label": "Residents",
+        "format": "integer"
+       }
+      ]
+     },
+     {
+      "id": "b2",
+      "type": "bars",
+      "scale": "fixed",
+      "min": 0,
+      "max": 100,
+      "items": [
+       {
+        "field": "PollutionP",
+        "label": "Pollution"
+       },
+       {
+        "field": "PopCharP",
+        "label": "Vulnerability"
+       },
+       {
+        "field": "CIscoreP",
+        "label": "Overall score"
+       }
+      ]
+     },
+     {
+      "id": "b3",
+      "type": "text",
+      "text": "Bars are statewide percentiles. Higher is worse."
+     }
+    ]
+   }
   },
   {
    "key": "lines",
    "catalogLayer": "LAY-E001",
-   "title": "Transmission Lines"
+   "title": "Transmission Lines",
+   "card": {
+    "headerField": "Name",
+    "subheaderField": "VoltageClass",
+    "blocks": [
+     {
+      "id": "b1",
+      "type": "fields",
+      "items": [
+       {
+        "field": "Owner",
+        "label": "Owner"
+       },
+       {
+        "field": "kV",
+        "label": "Voltage",
+        "format": "integer",
+        "units": "kV"
+       },
+       {
+        "field": "Circuit",
+        "label": "Circuit"
+       },
+       {
+        "field": "Status",
+        "label": "Status"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "key": "plants",
    "catalogLayer": "LAY-E002",
-   "title": "Power Plants"
+   "title": "Power Plants",
+   "card": {
+    "headerField": "PlantName",
+    "subheaderField": "EnergyGroup",
+    "blocks": [
+     {
+      "id": "b1",
+      "type": "fields",
+      "items": [
+       {
+        "field": "Capacity_Latest",
+        "label": "Capacity",
+        "format": "number",
+        "decimals": 1,
+        "units": "MW"
+       },
+       {
+        "field": "StartDate",
+        "label": "Started"
+       },
+       {
+        "field": "Units",
+        "label": "Units"
+       },
+       {
+        "field": "CECPlantID",
+        "label": "Plant ID"
+       }
+      ]
+     }
+    ]
+   }
   }
  ],
  "tools": [],
@@ -112,20 +218,20 @@
         "categorical": {
          "field": "EnergyGroup",
          "colors": {
-          "Wind": "#06b6d4",
-          "Hydro": "#2563eb",
-          "Other": "#71717a",
-          "Solar": "#facc15",
-          "Natural gas": "#dc2626",
-          "Battery storage": "#16a34a",
-          "Biogas and waste": "#92400e"
+          "Wind": "#6ee5d7",
+          "Hydro": "#1aa0b9",
+          "Other": "#2f5f6b",
+          "Solar": "#2bba40",
+          "Natural gas": "#06351f",
+          "Battery storage": "#b0e330",
+          "Biogas and waste": "#457d1b"
          },
          "assignment": "custom",
          "legendTitle": "Main energy source",
          "valueStyles": {
           "Wind": {
            "radius": 5,
-           "fillColor": "#06b6d4",
+           "fillColor": "#6ee5d7",
            "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
@@ -134,7 +240,7 @@
           },
           "Hydro": {
            "radius": 5,
-           "fillColor": "#2563eb",
+           "fillColor": "#1aa0b9",
            "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
@@ -143,7 +249,7 @@
           },
           "Other": {
            "radius": 5,
-           "fillColor": "#71717a",
+           "fillColor": "#2f5f6b",
            "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
@@ -152,7 +258,7 @@
           },
           "Solar": {
            "radius": 5,
-           "fillColor": "#facc15",
+           "fillColor": "#2bba40",
            "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
@@ -161,7 +267,7 @@
           },
           "Natural gas": {
            "radius": 5,
-           "fillColor": "#dc2626",
+           "fillColor": "#06351f",
            "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
@@ -170,7 +276,7 @@
           },
           "Battery storage": {
            "radius": 5,
-           "fillColor": "#16a34a",
+           "fillColor": "#b0e330",
            "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
@@ -179,7 +285,7 @@
           },
           "Biogas and waste": {
            "radius": 5,
-           "fillColor": "#92400e",
+           "fillColor": "#457d1b",
            "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
@@ -187,7 +293,7 @@
            "strokeOpacity": 1
           }
          },
-         "defaultColor": "#71717a",
+         "defaultColor": "#2f5f6b",
          "sizeField": "Capacity_Latest",
          "sizeBreaks": [
           10,
@@ -195,8 +301,8 @@
           200,
           500
          ],
-         "sizeMin": 3,
-         "sizeMax": 14,
+         "sizeMin": 2,
+         "sizeMax": 9,
          "sizeTitle": "Nameplate capacity (MW)"
         },
         "opacityMultiplier": 1
@@ -228,35 +334,35 @@
           "500 kV": {
            "fillColor": "#991b1b",
            "strokeColor": "#991b1b",
-           "strokeWidth": 2.8,
+           "strokeWidth": 1.4,
            "strokeEnabled": true,
            "strokeOpacity": 1
           },
           "33 to 69 kV": {
            "fillColor": "#fde047",
            "strokeColor": "#fde047",
-           "strokeWidth": 1.1,
+           "strokeWidth": 0.6,
            "strokeEnabled": true,
            "strokeOpacity": 1
           },
           "Not recorded": {
            "fillColor": "#a1a1aa",
            "strokeColor": "#a1a1aa",
-           "strokeWidth": 0.7,
+           "strokeWidth": 0.5,
            "strokeEnabled": true,
            "strokeOpacity": 1
           },
           "115 to 138 kV": {
            "fillColor": "#f59e0b",
            "strokeColor": "#f59e0b",
-           "strokeWidth": 1.5,
+           "strokeWidth": 0.8,
            "strokeEnabled": true,
            "strokeOpacity": 1
           },
           "220 to 287 kV": {
            "fillColor": "#ea580c",
            "strokeColor": "#ea580c",
-           "strokeWidth": 2,
+           "strokeWidth": 1.1,
            "strokeEnabled": true,
            "strokeOpacity": 1
           }
@@ -369,13 +475,13 @@
        "borderWidth": 0,
        "transparent": false,
        "seriesColors": {
-        "Wind": "#06b6d4",
-        "Hydro": "#2563eb",
-        "Other": "#71717a",
-        "Solar": "#facc15",
-        "Natural gas": "#dc2626",
-        "Battery storage": "#16a34a",
-        "Biogas and waste": "#92400e"
+        "Wind": "#6ee5d7",
+        "Hydro": "#1aa0b9",
+        "Other": "#2f5f6b",
+        "Solar": "#2bba40",
+        "Natural gas": "#06351f",
+        "Battery storage": "#b0e330",
+        "Biogas and waste": "#457d1b"
        },
        "ticksVisible": true,
        "labelFontSize": 11,
@@ -427,13 +533,13 @@
        "borderWidth": 0,
        "transparent": false,
        "seriesColors": {
-        "Wind": "#06b6d4",
-        "Hydro": "#2563eb",
-        "Other": "#71717a",
-        "Solar": "#facc15",
-        "Natural gas": "#dc2626",
-        "Battery storage": "#16a34a",
-        "Biogas and waste": "#92400e"
+        "Wind": "#6ee5d7",
+        "Hydro": "#1aa0b9",
+        "Other": "#2f5f6b",
+        "Solar": "#2bba40",
+        "Natural gas": "#06351f",
+        "Battery storage": "#b0e330",
+        "Biogas and waste": "#457d1b"
        },
        "ticksVisible": true,
        "labelFontSize": 11,
@@ -696,20 +802,20 @@
      "categorical": {
       "field": "EnergyGroup",
       "colors": {
-       "Wind": "#06b6d4",
-       "Hydro": "#2563eb",
-       "Other": "#71717a",
-       "Solar": "#facc15",
-       "Natural gas": "#dc2626",
-       "Battery storage": "#16a34a",
-       "Biogas and waste": "#92400e"
+       "Wind": "#6ee5d7",
+       "Hydro": "#1aa0b9",
+       "Other": "#2f5f6b",
+       "Solar": "#2bba40",
+       "Natural gas": "#06351f",
+       "Battery storage": "#b0e330",
+       "Biogas and waste": "#457d1b"
       },
       "assignment": "custom",
       "legendTitle": "Main energy source",
       "valueStyles": {
        "Wind": {
         "radius": 5,
-        "fillColor": "#06b6d4",
+        "fillColor": "#6ee5d7",
         "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
@@ -718,7 +824,7 @@
        },
        "Hydro": {
         "radius": 5,
-        "fillColor": "#2563eb",
+        "fillColor": "#1aa0b9",
         "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
@@ -727,7 +833,7 @@
        },
        "Other": {
         "radius": 5,
-        "fillColor": "#71717a",
+        "fillColor": "#2f5f6b",
         "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
@@ -736,7 +842,7 @@
        },
        "Solar": {
         "radius": 5,
-        "fillColor": "#facc15",
+        "fillColor": "#2bba40",
         "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
@@ -745,7 +851,7 @@
        },
        "Natural gas": {
         "radius": 5,
-        "fillColor": "#dc2626",
+        "fillColor": "#06351f",
         "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
@@ -754,7 +860,7 @@
        },
        "Battery storage": {
         "radius": 5,
-        "fillColor": "#16a34a",
+        "fillColor": "#b0e330",
         "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
@@ -763,7 +869,7 @@
        },
        "Biogas and waste": {
         "radius": 5,
-        "fillColor": "#92400e",
+        "fillColor": "#457d1b",
         "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
@@ -771,7 +877,7 @@
         "strokeOpacity": 1
        }
       },
-      "defaultColor": "#71717a",
+      "defaultColor": "#2f5f6b",
       "sizeField": "Capacity_Latest",
       "sizeBreaks": [
        10,
@@ -779,8 +885,8 @@
        200,
        500
       ],
-      "sizeMin": 3,
-      "sizeMax": 14,
+      "sizeMin": 2,
+      "sizeMax": 9,
       "sizeTitle": "Nameplate capacity (MW)"
      },
      "opacityMultiplier": 1
@@ -812,35 +918,35 @@
        "500 kV": {
         "fillColor": "#991b1b",
         "strokeColor": "#991b1b",
-        "strokeWidth": 2.8,
+        "strokeWidth": 1.4,
         "strokeEnabled": true,
         "strokeOpacity": 1
        },
        "33 to 69 kV": {
         "fillColor": "#fde047",
         "strokeColor": "#fde047",
-        "strokeWidth": 1.1,
+        "strokeWidth": 0.6,
         "strokeEnabled": true,
         "strokeOpacity": 1
        },
        "Not recorded": {
         "fillColor": "#a1a1aa",
         "strokeColor": "#a1a1aa",
-        "strokeWidth": 0.7,
+        "strokeWidth": 0.5,
         "strokeEnabled": true,
         "strokeOpacity": 1
        },
        "115 to 138 kV": {
         "fillColor": "#f59e0b",
         "strokeColor": "#f59e0b",
-        "strokeWidth": 1.5,
+        "strokeWidth": 0.8,
         "strokeEnabled": true,
         "strokeOpacity": 1
        },
        "220 to 287 kV": {
         "fillColor": "#ea580c",
         "strokeColor": "#ea580c",
-        "strokeWidth": 2,
+        "strokeWidth": 1.1,
         "strokeEnabled": true,
         "strokeOpacity": 1
        }
