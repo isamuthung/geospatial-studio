@@ -8,6 +8,7 @@ import {
 } from "@/lib/bivariate";
 import { PLATFORM_DEFAULTS, familyColors } from "@/lib/color-system";
 import { categoryLabel } from "@/lib/chart-model";
+import { pointSizeExpression } from "@/lib/point-size-by-value";
 import type {
   CategoricalValueStyle,
   LayerStyleSpec,
@@ -709,6 +710,21 @@ export function paintForBivariate(
   };
 }
 
+/** `line-sort-key`: where categories set their own widths, thicker lines draw on top. */
+export function lineSortKey(style: LayerStyleSpec | null | undefined): unknown[] | undefined {
+  const cat = style?.categorical;
+  if (style?.geometry !== "line" || (style.renderMode || style.mode) !== "categorical") {
+    return undefined;
+  }
+  if (!cat?.field || cat.assignment !== "custom") return undefined;
+  const widths: Record<string, number> = {};
+  for (const [name, st] of Object.entries(cat.valueStyles || {})) {
+    if (st.strokeWidth != null) widths[name] = st.strokeWidth;
+  }
+  const expr = categoricalMatchExpression(cat.field, widths, 0);
+  return Array.isArray(expr) ? expr : undefined;
+}
+
 export function paintForCategorical(
   style: LayerStyleSpec,
   features?: FeatureProps[] | null,
@@ -801,7 +817,7 @@ export function paintForCategorical(
     },
     circle: {
       "circle-color": colorExpr,
-      "circle-radius": radiusExpr,
+      "circle-radius": pointSizeExpression(style) ?? radiusExpr,
       "circle-opacity": fillOpExpr,
       "circle-stroke-color": pointStroke ? "#ffffff" : strokeColorExpr,
       "circle-stroke-width": pointStroke ? 1.5 : strokeWidthExpr,

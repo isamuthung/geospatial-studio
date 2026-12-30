@@ -8,6 +8,8 @@ import type { DesignBlock, DesignFrame } from "@/lib/design-document";
 import { designFontSizeCssPx } from "@/lib/design-style";
 
 const MARGIN = 48;
+/** Space kept under a long legend. */
+const LEGEND_FOOT = 28;
 const TITLE_PT = 24;
 const SUBTITLE_PT = 13;
 const SOURCE_PT = 8;
@@ -85,8 +87,12 @@ export function layoutFrameBlocks(
   const legendW = legend
     ? Math.min(320, untouched ? 220 : Math.max(180, storedW))
     : 0;
+  // A legend too long for the map's height runs on beside the footer, and the
+  // source note then stays under the map.
+  const longLegend = Boolean(legend) && !untouched && storedH > mapColumnH + 2;
+  const legendMaxH = longLegend ? pageH - LEGEND_FOOT - y : mapColumnH;
   const legendH = legend
-    ? Math.min(mapColumnH, untouched ? Math.min(mapColumnH, 320) : Math.max(80, storedH))
+    ? Math.min(legendMaxH, untouched ? Math.min(mapColumnH, 320) : Math.max(80, storedH))
     : 0;
   const gapX = legend ? 16 : 0;
   const mapW = Math.max(200, contentW - legendW - gapX);
@@ -106,11 +112,12 @@ export function layoutFrameBlocks(
   }
   if (credits) {
     const creditsX = MARGIN + (scale ? 256 : 0);
+    const creditsRight = longLegend ? MARGIN + mapW : pageW - MARGIN;
     frames.set(credits.id, {
       x: creditsX,
       y: footerTop + 6,
-      width: Math.max(160, pageW - MARGIN - creditsX),
-      height: 44,
+      width: Math.max(160, creditsRight - creditsX),
+      height: longLegend ? 60 : 44,
     });
   }
 

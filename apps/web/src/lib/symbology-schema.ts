@@ -226,6 +226,15 @@ export type CategoricalStyle = {
   excludedValues?: string[];
   /** Legend text for a unique value. Empty means the value itself. */
   legendLabels?: Record<string, string>;
+  /** Points only. Number field that sets the dot size, next to the colors. */
+  sizeField?: string;
+  /** Rising class edges for `sizeField`. */
+  sizeBreaks?: number[];
+  /** Smallest and largest dot radius in px. */
+  sizeMin?: number;
+  sizeMax?: number;
+  /** Legend heading above the sizes. Empty means the field name. */
+  sizeTitle?: string;
 };
 
 export type LayerStyleSpec = {

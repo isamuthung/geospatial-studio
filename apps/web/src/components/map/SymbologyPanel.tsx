@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Plus, RotateCcw } from "lucide-react";
 
 import type { CorrelationResult } from "@/lib/correlation";
@@ -8,6 +8,13 @@ import { fieldLabel } from "@/lib/field-labels";
 import { CardTemplateEditor } from "@/components/map/CardTemplateEditor";
 import type { CardTemplate } from "@/lib/feature-card-template";
 import type { LayerStyleSpec, SymbologyRenderMode } from "@/lib/symbology-schema";
+import {
+  DEFAULT_SIZE_MAX,
+  DEFAULT_SIZE_MIN,
+  parseSizeBreaks,
+  sizesPointsByValue,
+  suggestSizeBreaks,
+} from "@/lib/point-size-by-value";
 import {
   MIN_POINT_ICON_RADIUS,
   PLAIN_POINT_ICON_ID,
@@ -126,6 +133,176 @@ const FIELD_CLASS_INLINE =
   "no-spin w-full rounded border-0 bg-zinc-100/80 px-2 py-1.5 text-[12px] text-zinc-800 outline-none transition focus:bg-white focus:ring-1 focus:ring-[var(--accent-ring)]";
 
 const LABEL_CLASS = "block text-[11px] font-medium text-zinc-500";
+
+type CategoricalSettings = NonNullable<LayerStyleSpec["categorical"]>;
+
+function sizeSettings(cat?: Partial<CategoricalSettings>): Partial<CategoricalSettings> {
+  return {
+    sizeField: cat?.sizeField,
+    sizeBreaks: cat?.sizeBreaks,
+    sizeMin: cat?.sizeMin,
+    sizeMax: cat?.sizeMax,
+    sizeTitle: cat?.sizeTitle,
+  };
+}
+
+/** Outline, opacity and size apply to every category, which each keep their own copy. */
+function spreadToCategories(prev: LayerStyleSpec, next: LayerStyleSpec): LayerStyleSpec {
+  const cat = next.categorical;
+  if (cat?.assignment !== "custom" || !cat.valueStyles) return next;
+  const keys = [
+    "fillOpacity",
+    "strokeColor",
+    "strokeWidth",
+    "strokeOpacity",
+    "strokeEnabled",
+    "radius",
+  ] as const;
+  const changed = Object.fromEntries(
+    keys
+      .filter((key) => next.simple[key] !== prev.simple[key])
+      .map((key) => [key, next.simple[key]]),
+  );
+  if (!Object.keys(changed).length) return next;
+  return {
+    ...next,
+    categorical: {
+      ...cat,
+      valueStyles: Object.fromEntries(
+        Object.entries(cat.valueStyles).map(([name, st]) => [name, { ...st, ...changed }]),
+      ),
+    },
+  };
+}
+
+/** Points colored by category can also be sized by a number. */
+function SizeByControls({
+  cat,
+  fields,
+  features,
+  fieldAliases,
+  useFieldAlias,
+  onChange,
+}: {
+  cat?: CategoricalSettings;
+  fields: string[];
+  features?: { properties?: Record<string, unknown> | null }[] | null;
+  fieldAliases?: Record<string, string> | null;
+  useFieldAlias?: boolean;
+  onChange: (patch: Partial<CategoricalSettings>) => void;
+}) {
+  const valuesOf = (field: string) =>
+    (features || []).flatMap((f) => {
+      const raw = f.properties?.[field];
+      const n = raw == null || raw === "" || typeof raw === "boolean" ? NaN : Number(raw);
+      return Number.isFinite(n) ? [n] : [];
+    });
+  const numberFields = useMemo(
+    () =>
+      fields.filter((field) =>
+        (features || []).some((f) => typeof f.properties?.[field] === "number"),
+      ),
+    [fields, features],
+  );
+  const field = cat?.sizeField || "";
+  const min = cat?.sizeMin ?? DEFAULT_SIZE_MIN;
+  const max = cat?.sizeMax ?? DEFAULT_SIZE_MAX;
+  if (!field && !numberFields.length) return null;
+  return (
+    <div className="col-span-2 grid grid-cols-2 items-start gap-x-4 gap-y-2">
+      <div className={LABEL_CLASS}>
+        <div className="flex items-center justify-between">
+          Size By
+          {field ? (
+            <button
+              type="button"
+              className="text-[10px] text-zinc-500 hover:text-zinc-800"
+              onClick={() => onChange({ sizeField: undefined, sizeBreaks: undefined, sizeTitle: undefined })}
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+        <FieldSelect
+          value={field}
+          fields={numberFields}
+          fieldAliases={fieldAliases}
+          useFieldAlias={useFieldAlias}
+          emptyLabel="One Size"
+          onChange={(next) =>
+            onChange({
+              sizeField: next,
+              sizeBreaks: suggestSizeBreaks(valuesOf(next)),
+              sizeTitle: undefined,
+            })
+          }
+        />
+      </div>
+      {field ? (
+        <>
+          <label className={LABEL_CLASS}>
+            Size Classes
+            <input
+              key={`${field}:${cat?.sizeBreaks?.join()}`}
+              defaultValue={cat?.sizeBreaks?.join(", ")}
+              placeholder="10, 50, 200"
+              title="Numbers where the next size starts"
+              onBlur={(e) => {
+                const sizeBreaks = parseSizeBreaks(e.target.value);
+                if (sizeBreaks.length && sizeBreaks.join() !== cat?.sizeBreaks?.join()) {
+                  onChange({ sizeBreaks });
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+              className={FIELD_CLASS}
+            />
+          </label>
+          <FieldRow label="Smallest" hint={`${min}`}>
+            <input
+              type="range"
+              min={1}
+              max={12}
+              step={0.5}
+              value={min}
+              aria-label="Smallest dot"
+              onChange={(e) => {
+                const sizeMin = Number(e.target.value);
+                onChange({ sizeMin, sizeMax: Math.max(max, sizeMin) });
+              }}
+              className="accent-range accent-range-fill w-full cursor-pointer"
+            />
+          </FieldRow>
+          <FieldRow label="Largest" hint={`${max}`}>
+            <input
+              type="range"
+              min={2}
+              max={30}
+              step={0.5}
+              value={max}
+              aria-label="Largest dot"
+              onChange={(e) => {
+                const sizeMax = Number(e.target.value);
+                onChange({ sizeMax, sizeMin: Math.min(min, sizeMax) });
+              }}
+              className="accent-range accent-range-fill w-full cursor-pointer"
+            />
+          </FieldRow>
+          <label className={`col-span-2 ${LABEL_CLASS}`}>
+            Size Legend Title
+            <input
+              value={cat?.sizeTitle ?? ""}
+              placeholder={fieldLabel(field, fieldAliases, { useAlias: useFieldAlias })}
+              onChange={(e) => onChange({ sizeTitle: e.target.value })}
+              className={FIELD_CLASS}
+            />
+          </label>
+        </>
+      ) : null}
+    </div>
+  );
+}
 
 function FieldSelect({
   value,
@@ -1135,6 +1312,7 @@ export function SymbologyPanel({
           patch.excludedValues !== undefined
             ? patch.excludedValues
             : s.categorical?.excludedValues,
+        ...sizeSettings({ ...s.categorical, ...patch }),
       },
     });
   };
@@ -1191,6 +1369,7 @@ export function SymbologyPanel({
             s.simple.fillColor ||
             platformAccentHex(),
           legendHidden: s.categorical?.legendHidden,
+          ...sizeSettings(s.categorical),
         },
       });
       return;
@@ -2067,10 +2246,20 @@ export function SymbologyPanel({
               }
             />
           ) : null}
+          {s.geometry === "circle" ? (
+            <SizeByControls
+              cat={s.categorical}
+              fields={fields}
+              features={geojson?.features}
+              fieldAliases={fieldAliases}
+              useFieldAlias={useFieldAlias}
+              onChange={applyCategorical}
+            />
+          ) : null}
           <div className="flex min-w-0 flex-col gap-1">
             <AppearanceControls
               style={s}
-              onStyleChange={onStyleChange}
+              onStyleChange={(next) => onStyleChange(spreadToCategories(s, next))}
               showPolygonFill={false}
               part="fill"
             />
@@ -2078,7 +2267,7 @@ export function SymbologyPanel({
           <div className="flex min-w-0 flex-col gap-1">
             <AppearanceControls
               style={s}
-              onStyleChange={onStyleChange}
+              onStyleChange={(next) => onStyleChange(spreadToCategories(s, next))}
               showPolygonFill={false}
               part="outline"
             />
@@ -2632,7 +2821,7 @@ function AppearanceControls({
             />
           </FieldRow>
         </>
-      ) : showFill && isCircle ? (
+      ) : showFill && isCircle && !sizesPointsByValue(s) ? (
         <FieldRow
           label="Size"
           hint={`${pointSym.glyphId ? Math.max(radius, MIN_POINT_ICON_RADIUS) : radius}`}

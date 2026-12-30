@@ -102,10 +102,10 @@
         "simple": {
          "radius": 5,
          "fillColor": "#3e769f",
-         "fillOpacity": 0.95,
+         "fillOpacity": 0.85,
          "strokeColor": "#ffffff",
          "strokeWidth": 1,
-         "strokeEnabled": true,
+         "strokeEnabled": false,
          "strokeOpacity": 1
         },
         "geometry": "circle",
@@ -126,68 +126,78 @@
           "Wind": {
            "radius": 5,
            "fillColor": "#06b6d4",
-           "fillOpacity": 0.95,
+           "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
-           "strokeEnabled": true,
+           "strokeEnabled": false,
            "strokeOpacity": 1
           },
           "Hydro": {
            "radius": 5,
            "fillColor": "#2563eb",
-           "fillOpacity": 0.95,
+           "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
-           "strokeEnabled": true,
+           "strokeEnabled": false,
            "strokeOpacity": 1
           },
           "Other": {
            "radius": 5,
            "fillColor": "#71717a",
-           "fillOpacity": 0.95,
+           "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
-           "strokeEnabled": true,
+           "strokeEnabled": false,
            "strokeOpacity": 1
           },
           "Solar": {
            "radius": 5,
            "fillColor": "#facc15",
-           "fillOpacity": 0.95,
+           "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
-           "strokeEnabled": true,
+           "strokeEnabled": false,
            "strokeOpacity": 1
           },
           "Natural gas": {
            "radius": 5,
            "fillColor": "#dc2626",
-           "fillOpacity": 0.95,
+           "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
-           "strokeEnabled": true,
+           "strokeEnabled": false,
            "strokeOpacity": 1
           },
           "Battery storage": {
            "radius": 5,
            "fillColor": "#16a34a",
-           "fillOpacity": 0.95,
+           "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
-           "strokeEnabled": true,
+           "strokeEnabled": false,
            "strokeOpacity": 1
           },
           "Biogas and waste": {
            "radius": 5,
            "fillColor": "#92400e",
-           "fillOpacity": 0.95,
+           "fillOpacity": 0.85,
            "strokeColor": "#ffffff",
            "strokeWidth": 1,
-           "strokeEnabled": true,
+           "strokeEnabled": false,
            "strokeOpacity": 1
           }
          },
-         "defaultColor": "#71717a"
+         "defaultColor": "#71717a",
+         "sizeField": "Capacity_Latest",
+         "sizeBreaks": [
+          10,
+          50,
+          200,
+          500
+         ],
+         "sizeMin": 3,
+         "sizeMax": 14,
+         "sizeTitle": "Nameplate capacity (MW)"
         },
         "opacityMultiplier": 1
        },
@@ -206,58 +216,61 @@
         "categorical": {
          "field": "VoltageClass",
          "colors": {
-          "500 kV": "#09090b",
-          "33 to 69 kV": "#a1a1aa",
-          "Not recorded": "#d4d4d8",
-          "115 to 138 kV": "#71717a",
-          "220 to 287 kV": "#3f3f46"
+          "500 kV": "#991b1b",
+          "33 to 69 kV": "#fde047",
+          "Not recorded": "#a1a1aa",
+          "115 to 138 kV": "#f59e0b",
+          "220 to 287 kV": "#ea580c"
          },
          "assignment": "custom",
          "legendTitle": "Voltage",
          "valueStyles": {
           "500 kV": {
-           "fillColor": "#09090b",
-           "strokeColor": "#09090b",
-           "strokeWidth": 2.6,
+           "fillColor": "#991b1b",
+           "strokeColor": "#991b1b",
+           "strokeWidth": 2.8,
            "strokeEnabled": true,
            "strokeOpacity": 1
           },
           "33 to 69 kV": {
+           "fillColor": "#fde047",
+           "strokeColor": "#fde047",
+           "strokeWidth": 1.1,
+           "strokeEnabled": true,
+           "strokeOpacity": 1
+          },
+          "Not recorded": {
            "fillColor": "#a1a1aa",
            "strokeColor": "#a1a1aa",
            "strokeWidth": 0.7,
            "strokeEnabled": true,
            "strokeOpacity": 1
           },
-          "Not recorded": {
-           "fillColor": "#d4d4d8",
-           "strokeColor": "#d4d4d8",
-           "strokeWidth": 0.7,
-           "strokeEnabled": true,
-           "strokeOpacity": 1
-          },
           "115 to 138 kV": {
-           "fillColor": "#71717a",
-           "strokeColor": "#71717a",
-           "strokeWidth": 1.1,
+           "fillColor": "#f59e0b",
+           "strokeColor": "#f59e0b",
+           "strokeWidth": 1.5,
            "strokeEnabled": true,
            "strokeOpacity": 1
           },
           "220 to 287 kV": {
-           "fillColor": "#3f3f46",
-           "strokeColor": "#3f3f46",
-           "strokeWidth": 1.7,
+           "fillColor": "#ea580c",
+           "strokeColor": "#ea580c",
+           "strokeWidth": 2,
            "strokeEnabled": true,
            "strokeOpacity": 1
           }
          },
-         "defaultColor": "#71717a"
+         "defaultColor": "#a1a1aa",
+         "excludedValues": [
+          "Not recorded"
+         ]
         },
         "opacityMultiplier": 1
        }
       },
       "blockOpacity": {
-       "{{layer:plants}}": 0.95
+       "{{layer:plants}}": 0.85
       },
       "cursorFormat": "lnglat",
       "overlayLayerIds": [
@@ -530,7 +543,7 @@
         "x": 592,
         "y": 110,
         "width": 320,
-        "height": 280
+        "height": 572
        },
        "chrome": "legend",
        "variant": "stacked",
@@ -589,8 +602,8 @@
        "frame": {
         "x": 304,
         "y": 622,
-        "width": 608,
-        "height": 44
+        "width": 272,
+        "height": 64
        },
        "chrome": "credits",
        "variant": "text",
@@ -673,10 +686,10 @@
      "simple": {
       "radius": 5,
       "fillColor": "#3e769f",
-      "fillOpacity": 0.95,
+      "fillOpacity": 0.85,
       "strokeColor": "#ffffff",
       "strokeWidth": 1,
-      "strokeEnabled": true,
+      "strokeEnabled": false,
       "strokeOpacity": 1
      },
      "geometry": "circle",
@@ -697,68 +710,78 @@
        "Wind": {
         "radius": 5,
         "fillColor": "#06b6d4",
-        "fillOpacity": 0.95,
+        "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
-        "strokeEnabled": true,
+        "strokeEnabled": false,
         "strokeOpacity": 1
        },
        "Hydro": {
         "radius": 5,
         "fillColor": "#2563eb",
-        "fillOpacity": 0.95,
+        "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
-        "strokeEnabled": true,
+        "strokeEnabled": false,
         "strokeOpacity": 1
        },
        "Other": {
         "radius": 5,
         "fillColor": "#71717a",
-        "fillOpacity": 0.95,
+        "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
-        "strokeEnabled": true,
+        "strokeEnabled": false,
         "strokeOpacity": 1
        },
        "Solar": {
         "radius": 5,
         "fillColor": "#facc15",
-        "fillOpacity": 0.95,
+        "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
-        "strokeEnabled": true,
+        "strokeEnabled": false,
         "strokeOpacity": 1
        },
        "Natural gas": {
         "radius": 5,
         "fillColor": "#dc2626",
-        "fillOpacity": 0.95,
+        "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
-        "strokeEnabled": true,
+        "strokeEnabled": false,
         "strokeOpacity": 1
        },
        "Battery storage": {
         "radius": 5,
         "fillColor": "#16a34a",
-        "fillOpacity": 0.95,
+        "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
-        "strokeEnabled": true,
+        "strokeEnabled": false,
         "strokeOpacity": 1
        },
        "Biogas and waste": {
         "radius": 5,
         "fillColor": "#92400e",
-        "fillOpacity": 0.95,
+        "fillOpacity": 0.85,
         "strokeColor": "#ffffff",
         "strokeWidth": 1,
-        "strokeEnabled": true,
+        "strokeEnabled": false,
         "strokeOpacity": 1
        }
       },
-      "defaultColor": "#71717a"
+      "defaultColor": "#71717a",
+      "sizeField": "Capacity_Latest",
+      "sizeBreaks": [
+       10,
+       50,
+       200,
+       500
+      ],
+      "sizeMin": 3,
+      "sizeMax": 14,
+      "sizeTitle": "Nameplate capacity (MW)"
      },
      "opacityMultiplier": 1
     },
@@ -777,52 +800,55 @@
      "categorical": {
       "field": "VoltageClass",
       "colors": {
-       "500 kV": "#09090b",
-       "33 to 69 kV": "#a1a1aa",
-       "Not recorded": "#d4d4d8",
-       "115 to 138 kV": "#71717a",
-       "220 to 287 kV": "#3f3f46"
+       "500 kV": "#991b1b",
+       "33 to 69 kV": "#fde047",
+       "Not recorded": "#a1a1aa",
+       "115 to 138 kV": "#f59e0b",
+       "220 to 287 kV": "#ea580c"
       },
       "assignment": "custom",
       "legendTitle": "Voltage",
       "valueStyles": {
        "500 kV": {
-        "fillColor": "#09090b",
-        "strokeColor": "#09090b",
-        "strokeWidth": 2.6,
+        "fillColor": "#991b1b",
+        "strokeColor": "#991b1b",
+        "strokeWidth": 2.8,
         "strokeEnabled": true,
         "strokeOpacity": 1
        },
        "33 to 69 kV": {
+        "fillColor": "#fde047",
+        "strokeColor": "#fde047",
+        "strokeWidth": 1.1,
+        "strokeEnabled": true,
+        "strokeOpacity": 1
+       },
+       "Not recorded": {
         "fillColor": "#a1a1aa",
         "strokeColor": "#a1a1aa",
         "strokeWidth": 0.7,
         "strokeEnabled": true,
         "strokeOpacity": 1
        },
-       "Not recorded": {
-        "fillColor": "#d4d4d8",
-        "strokeColor": "#d4d4d8",
-        "strokeWidth": 0.7,
-        "strokeEnabled": true,
-        "strokeOpacity": 1
-       },
        "115 to 138 kV": {
-        "fillColor": "#71717a",
-        "strokeColor": "#71717a",
-        "strokeWidth": 1.1,
+        "fillColor": "#f59e0b",
+        "strokeColor": "#f59e0b",
+        "strokeWidth": 1.5,
         "strokeEnabled": true,
         "strokeOpacity": 1
        },
        "220 to 287 kV": {
-        "fillColor": "#3f3f46",
-        "strokeColor": "#3f3f46",
-        "strokeWidth": 1.7,
+        "fillColor": "#ea580c",
+        "strokeColor": "#ea580c",
+        "strokeWidth": 2,
         "strokeEnabled": true,
         "strokeOpacity": 1
        }
       },
-      "defaultColor": "#71717a"
+      "defaultColor": "#a1a1aa",
+      "excludedValues": [
+       "Not recorded"
+      ]
      },
      "opacityMultiplier": 1
     }

@@ -4,10 +4,11 @@
  * map view, so we bake JSON-serializable paint here at download time.
  */
 
+import { pointSortKey, type SizeLegendRow } from "@/lib/point-size-by-value";
 import { buildMapLegendEntry, type MapLegendEntry } from "@/lib/map-legend";
 import {
   filterExcludedValues,
-  paintForLayerStyle,
+  lineSortKey, paintForLayerStyle,
 } from "@/lib/layer-symbology";
 import type { FeatureCollection, GeoJsonFeature } from "@/lib/layer-filter";
 import type { LayerStyleSpec } from "@/lib/symbology-schema";
@@ -34,6 +35,8 @@ export type BakedLegendList = {
   title: string;
   layerTitle: string;
   items: { color: string; label: string }[];
+  sizes?: SizeLegendRow[];
+  sizesTitle?: string;
 };
 
 export type BakedLegendBivariate = {
@@ -67,6 +70,8 @@ export type OverlayLike = {
   vectorGeometry?: "point" | "line" | "polygon" | "mixed";
   paint?: BakedOverlayPaint;
   legend?: BakedLegend | null;
+  pointSortKey?: unknown[];
+  lineSortKey?: unknown[];
   fieldKeys?: string[];
 };
 
@@ -194,6 +199,7 @@ function compactLegend(entry: MapLegendEntry | null): BakedLegend | null {
     title: entry.title,
     layerTitle: entry.layerTitle,
     items: entry.items,
+    ...(entry.sizes ? { sizes: entry.sizes, sizesTitle: entry.sizesTitle } : {}),
   };
 }
 
@@ -243,6 +249,8 @@ export function bakeOverlayForExport(
     title,
     paint: paintForOverlay(withData),
     legend,
+    pointSortKey: pointSortKey(ov.style),
+    lineSortKey: lineSortKey(ov.style),
     fieldKeys: collectFieldKeys(data),
   };
 }

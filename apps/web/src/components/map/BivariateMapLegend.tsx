@@ -4,6 +4,8 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PointerEvent, WheelEvent } from "react";
+import { SizeLegendRows } from "@/components/map/SizeLegendRows";
+import type { SizeLegendRow } from "@/lib/point-size-by-value";
 
 export type MapLegendPager = {
   index: number;
@@ -165,12 +167,16 @@ export function BivariateMapLegend({
 export function ClassListMapLegend({
   title,
   items,
+  sizes,
+  sizesTitle,
   visible,
   pager,
   className,
 }: {
   title?: string;
   items: { color: string; label: string }[];
+  sizes?: SizeLegendRow[];
+  sizesTitle?: string;
   visible: boolean;
   pager?: MapLegendPager | null;
   className?: string;
@@ -191,7 +197,10 @@ export function ClassListMapLegend({
           {title}
         </p>
       ) : null}
-      <ul className="no-scrollbar max-h-44 space-y-0.5 overflow-y-auto overscroll-contain">
+      <div
+        className={`no-scrollbar overflow-y-auto overscroll-contain ${sizes ? "max-h-80" : "max-h-44"}`}
+      >
+      <ul className="space-y-0.5">
         {items.map((it, i) => (
           <li key={`${it.label}-${i}`} className="flex items-center gap-1.5">
             <span
@@ -204,6 +213,8 @@ export function ClassListMapLegend({
           </li>
         ))}
       </ul>
+      <SizeLegendRows title={sizesTitle} rows={sizes} fontSize={9} />
+      </div>
     </div>
   );
 }

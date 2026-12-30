@@ -14301,6 +14301,8 @@ export function WorkspaceShell({
             <ClassListMapLegend
               title={activeMapLegend.title}
               items={activeMapLegend.items}
+              sizes={activeMapLegend.sizes}
+              sizesTitle={activeMapLegend.sizesTitle}
               visible
               pager={mapLegendPager}
             />

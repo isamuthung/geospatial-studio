@@ -502,6 +502,8 @@ export function staticExportIndexHtml(opts: {
     .map-legend-bi { display: grid; gap: 1px; margin-top: 4px; }
     .map-legend-cell { width: 14px; height: 14px; }
     .map-legend-axis { margin-top: 4px; font-size: 10px; color: #52525b; }
+    .map-legend-size { display: flex; justify-content: center; flex-shrink: 0; }
+    .map-legend-size i { border-radius: 999px; background: #a1a1aa; }
     .map-legend-swatch {
       width: 10px; height: 10px; border-radius: 999px; border: 1px solid rgb(0 0 0 / 0.12); flex-shrink: 0;
     }

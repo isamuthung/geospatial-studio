@@ -183,3 +183,28 @@ test("NLCD codes and continuous rasters get readable legends", () => {
     assert.deepEqual(canopy.labels, ["0%", "50%", "100%"]);
   }
 });
+
+test("a long legend runs beside the footer and the source note stays under the map", () => {
+  const frame = { x: 0, y: 0, width: 200, height: 540 };
+  const blocks = [
+    { id: "m", type: "map-embed", frame },
+    { id: "l", type: "map-chrome", chrome: "legend", frame },
+    { id: "s", type: "map-chrome", chrome: "scale-bar", frame },
+    { id: "c", type: "map-chrome", chrome: "credits", frame },
+  ] as unknown as DesignBlock[];
+  const at = (height: number) =>
+    Object.fromEntries(
+      layoutFrameBlocks(
+        blocks.map((b) => (b.id === "l" ? { ...b, frame: { ...frame, height } } : b)),
+        960,
+        720,
+      ).map((b) => [b.id, b.frame]),
+    );
+  const long = at(640);
+  assert.equal(long.l!.height, 640);
+  assert.ok(long.l!.y + long.l!.height <= 720);
+  assert.ok(long.c!.x + long.c!.width <= long.l!.x);
+  const short = at(300);
+  assert.equal(short.l!.height, 300);
+  assert.equal(short.c!.x + short.c!.width, 912);
+});

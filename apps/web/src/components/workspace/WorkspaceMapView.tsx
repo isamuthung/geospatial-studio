@@ -16,11 +16,17 @@ import { Info, Layers, Loader2, Lock, Map as MapIcon, MapPin, Minus, Plus, Ruler
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import {
+  largestPointRadius,
+  pointSizeExpression,
+  pointSortKey,
+  pointSortLayout,
+} from "@/lib/point-size-by-value";
 import type { MapCamera } from "@/lib/workspace-board";
 import { featureClickTargetZoom } from "@/lib/workspace-board";
 import { BASEMAP_PICKER_OPTIONS, normalizeBasemapId } from "@/lib/basemap-tiles";
 import { applyBasemap, basemapCredit, basemapStyleForMap, firstDataLayerId, mapLibreTransformRequest, raiseBasemapLabels, workspaceUsesCartoBasemap } from "@/lib/map-basemap";
-import { paintForLayerStyle, filterExcludedValues, glowPaint } from "@/lib/layer-symbology";
+import { lineSortKey, paintForLayerStyle, filterExcludedValues, glowPaint } from "@/lib/layer-symbology";
 import { ensureSmoothGlow } from "@/components/map/smooth-glow-layer";
 import {
   applyOverlayLibraryChrome,
@@ -682,6 +688,21 @@ function pointHitRadiusPx(style?: LayerStyleSpec | null): number {
   return Math.max(POINT_HIT_RADIUS_PX, n + 1);
 }
 
+function pointHitRadiusPaint(
+  style?: LayerStyleSpec | null,
+): number | maplibregl.ExpressionSpecification {
+  const sized = pointSizeExpression(style, 1);
+  return sized ? (sized as maplibregl.ExpressionSpecification) : pointHitRadiusPx(style);
+}
+
+/** Layout with the sort key left out when there is none: MapLibre rejects an undefined one. */
+function lineSortLayout(
+  style?: LayerStyleSpec | null,
+): { "line-sort-key"?: maplibregl.ExpressionSpecification } {
+  const key = lineSortKey(style);
+  return key ? { "line-sort-key": key as maplibregl.ExpressionSpecification } : {};
+}
+
 function overlayClickEligible(ov: MapOverlay): boolean {
   if (ov.visible === false) return false;
   if (ov.id === "__match_review_radius") return false;
@@ -819,11 +840,14 @@ function pickClickedOverlayFeature(
       `${ov.id}-label`,
     ].filter((id) => Boolean(map.getLayer(id)));
     if (!layers.length) continue;
-    const pad = pointHitRadiusPx(ov.style);
+    // Sized dots are tested at their drawn size, so a click beside a small one misses it.
+    const largest = largestPointRadius(ov.style);
+    const pad = largest ? largest + 3 : pointHitRadiusPx(ov.style);
+    const reach = largest ? 2 : pad;
     const hits = map.queryRenderedFeatures(
       [
-        [point.x - pad, point.y - pad],
-        [point.x + pad, point.y + pad],
+        [point.x - reach, point.y - reach],
+        [point.x + reach, point.y + reach],
       ],
       { layers },
     );
@@ -1498,7 +1522,11 @@ function applyMarkerOverlay(
   }
 }
 
-function highlightPointRadius(style?: LayerStyleSpec | null): number {
+function highlightPointRadius(
+  style?: LayerStyleSpec | null,
+): number | maplibregl.ExpressionSpecification {
+  const sized = pointSizeExpression(style);
+  if (sized) return sized as maplibregl.ExpressionSpecification;
   const r = style?.simple?.radius;
   return typeof r === "number" && Number.isFinite(r) && r > 0
     ? r
@@ -2967,6 +2995,7 @@ export const WorkspaceMapView = memo(
               type: "line",
               source: ov.id,
               ...zoomSpec,
+              layout: lineSortLayout(ov.style),
               paint: (paints.line ||
                 {}) as maplibregl.LineLayerSpecification["paint"],
             });
@@ -2976,6 +3005,7 @@ export const WorkspaceMapView = memo(
               source: ov.id,
               filter: ["==", "$type", "Point"],
               ...zoomSpec,
+              layout: pointSortLayout(ov.style),
               paint: (paints.circle ||
                 {}) as maplibregl.CircleLayerSpecification["paint"],
             });
@@ -2986,7 +3016,7 @@ export const WorkspaceMapView = memo(
               filter: ["==", "$type", "Point"],
               ...zoomSpec,
               paint: {
-                "circle-radius": pointHitRadiusPx(ov.style),
+                "circle-radius": pointHitRadiusPaint(ov.style),
                 "circle-color": "#000000",
                 "circle-opacity": 0,
                 "circle-stroke-width": 0,
@@ -3013,12 +3043,21 @@ export const WorkspaceMapView = memo(
             }
             if (prevStyle !== styleSig || prevData !== dataSig) {
               if (paints.fill) applyPaintProps(map, `${ov.id}-fill`, paints.fill);
-              if (paints.line) applyPaintProps(map, `${ov.id}-line`, paints.line);
-              if (paints.circle)
+              if (paints.line) {
+                applyPaintProps(map, `${ov.id}-line`, paints.line);
+                map.setLayoutProperty(`${ov.id}-line`, "line-sort-key", lineSortKey(ov.style));
+              }
+              if (paints.circle) {
                 applyPaintProps(map, `${ov.id}-circle`, paints.circle);
+                map.setLayoutProperty(
+                  `${ov.id}-circle`,
+                  "circle-sort-key",
+                  pointSortKey(ov.style),
+                );
+              }
               ensureGlowLayers(map, ov.id, ov.id, paints);
               applyPaintProps(map, `${ov.id}-circle-hit`, {
-                "circle-radius": pointHitRadiusPx(ov.style),
+                "circle-radius": pointHitRadiusPaint(ov.style),
               });
               applyOverlayLibraryChrome(map, ov.id, ov.style);
             }
@@ -3067,7 +3106,7 @@ export const WorkspaceMapView = memo(
               source: ov.id,
               filter: ["==", "$type", "Point"],
               paint: {
-                "circle-radius": pointHitRadiusPx(ov.style),
+                "circle-radius": pointHitRadiusPaint(ov.style),
                 "circle-color": "#000000",
                 "circle-opacity": 0,
                 "circle-stroke-width": 0,

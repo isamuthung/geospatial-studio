@@ -38,7 +38,7 @@ in the most polluted quarter of the state.
 
 | Tab | What it shows |
 | --- | --- |
-| Map | The three layers. Tracts use a two-way color key: pollution one way, vulnerability the other. |
+| Map | The three layers. Bigger dots are bigger power plants, and lines run from yellow to dark red as voltage rises. Tracts use a two-way color key: pollution one way, vulnerability the other. |
 | Layout | A finished page with a title, map, legend, scale bar and chart. Export it as PDF, PNG or JPEG. |
 
 ![The demo layout](docs/images/layout.jpg)
@@ -52,7 +52,8 @@ as the study area, then add layers.
   own boundary file for anywhere else.
 - **Catalog.** Add GeoJSON, zipped shapefile, GeoPackage, CSV with coordinates, or an ArcGIS
   feature service. The app reads the file once and stores it.
-- **Map.** Style by category, by number, or by two numbers at once.
+- **Map.** Style by category, by number, or by two numbers at once. Points colored by
+  category can also be sized by a number.
 - **Toolbox.** Clip, buffer, dissolve, count features in areas, measure area and length,
   and test how layers overlap.
 - **Sheets.** Open a layer as a spreadsheet, use formulas, copy a value from the polygon

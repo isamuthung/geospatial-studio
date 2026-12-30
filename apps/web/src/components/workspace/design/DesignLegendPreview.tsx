@@ -7,6 +7,7 @@ import type { LegendOptions } from "@/lib/design-map-chrome";
 import { chromeBoxAlignClass } from "@/lib/design-map-chrome";
 import { fontStack } from "@/lib/design-style";
 import { useLatestRef } from "@/lib/use-latest-ref";
+import { SizeLegendRows } from "@/components/map/SizeLegendRows";
 import {
   buildMapLegendEntry,
   buildRasterMapLegendEntry,
@@ -347,6 +348,7 @@ function isSimpleLayerRow(section: MapLegendEntry): boolean {
   return (
     section.kind === "list" &&
     section.items.length === 1 &&
+    !section.sizes &&
     section.items[0]?.label === section.layerTitle
   );
 }
@@ -701,6 +703,11 @@ export function DesignLegendPreview({
                       </span>
                     </div>
                   ))}
+                  <SizeLegendRows
+                    title={section.sizesTitle}
+                    rows={section.sizes}
+                    fontSize={Math.max(8, contentSize - 2)}
+                  />
                 </div>
               )}
             </div>

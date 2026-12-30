@@ -889,6 +889,7 @@ export function staticExportViewerJs(): string {
           id: sid + "-line",
           type: "line",
           source: sid,
+          layout: ov.lineSortKey ? { "line-sort-key": ov.lineSortKey } : {},
           paint: paints.line
         }, zoom), labelId);
         map.addLayer(Object.assign({
@@ -896,6 +897,7 @@ export function staticExportViewerJs(): string {
           type: "circle",
           source: sid,
           filter: ["==", ["geometry-type"], "Point"],
+          layout: ov.pointSortKey ? { "circle-sort-key": ov.pointSortKey } : {},
           paint: paints.circle
         }, zoom), labelId);
         if (map.getLayer(sid + "-glow") && (zoom.minzoom != null || zoom.maxzoom != null)) {
@@ -1078,7 +1080,7 @@ export function staticExportViewerJs(): string {
         return;
       }
       if (legend && legend.kind === "list" && legend.items && legend.items.length) {
-        if (legend.items.length === 1) {
+        if (legend.items.length === 1 && !legend.sizes) {
           rows +=
             '<div class="map-legend-row"' + toggle + '><span class="map-legend-swatch" style="background:' +
             esc(legend.items[0].color) +
@@ -1096,6 +1098,16 @@ export function staticExportViewerJs(): string {
             esc(it.label) +
             "</span></div>";
         });
+        if (legend.sizes && legend.sizes.length) {
+          var widest = 2 * Math.max.apply(null, legend.sizes.map(function (s) { return s.radius; }));
+          rows += '<div class="map-legend-axis">' + esc(legend.sizesTitle || "") + "</div>";
+          legend.sizes.forEach(function (s) {
+            rows +=
+              '<div class="map-legend-row"><span class="map-legend-size" style="width:' + widest +
+              'px"><i style="width:' + s.radius * 2 + "px;height:" + s.radius * 2 +
+              'px"></i></span><span class="map-legend-item">' + esc(s.label) + "</span></div>";
+          });
+        }
         rows += "</div>";
         return;
       }

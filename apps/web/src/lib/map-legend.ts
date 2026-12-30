@@ -13,6 +13,7 @@ import {
   rasterSchemeId,
   rasterSchemeLabel,
 } from "@/lib/raster-code-schemes";
+import { pointSizeLegend, type SizeLegendRow } from "@/lib/point-size-by-value";
 import type { LayerStyleSpec } from "@/lib/symbology-schema";
 
 export type MapLegendListEntry = {
@@ -21,6 +22,9 @@ export type MapLegendListEntry = {
   layerTitle: string;
   title: string;
   items: { color: string; label: string }[];
+  /** Dot sizes, when points are also sized by a number. */
+  sizes?: SizeLegendRow[];
+  sizesTitle?: string;
   legendHidden: boolean;
 };
 
@@ -261,12 +265,20 @@ export function buildMapLegendEntry(opts: BuildOpts): MapLegendEntry | null {
         })),
     ));
     if (!items.length) return null;
+    const sizes = pointSizeLegend(st);
     return {
       kind: "list",
       layerId: opts.layerId,
       layerTitle,
       title: legendHeading(cat.legendTitle, layerTitle, cat.legendTitleHidden),
       items,
+      ...(sizes.length
+        ? {
+            sizes,
+            sizesTitle:
+              cat.sizeTitle?.trim() || alias(cat.sizeField!, opts.fieldAliases, useAlias),
+          }
+        : {}),
       legendHidden: false,
     };
   }

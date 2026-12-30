@@ -33,10 +33,16 @@ import {
   markDesignMapBusy,
   markDesignMapIdle,
 } from "@/lib/design-map-idle";
+import {
+  largestPointRadius,
+  pointSortKey,
+  pointSortLayout,
+} from "@/lib/point-size-by-value";
 import { applyBasemap, basemapStyleForMap, firstDataLayerId, mapLibreTransformRequest, raiseBasemapLabels, workspaceUsesCartoBasemap } from "@/lib/map-basemap";
 import { quietDroppedTileFetches } from "@/lib/map-tile-errors";
 import { mapUsesCarto } from "@/lib/map-block-settings";
-import { filterExcludedValues, paintForLayerStyle } from "@/lib/layer-symbology";
+import { filterExcludedValues, lineSortKey, paintForLayerStyle } from "@/lib/layer-symbology";
+import type { LayerStyleSpec } from "@/lib/symbology-schema";
 import { ensureSmoothGlow } from "@/components/map/smooth-glow-layer";
 import {
   applyOverlayLibraryChrome,
@@ -580,6 +586,7 @@ function syncOneOverlay(
       type: "line",
       source: ov.id,
       ...zoom,
+      layout: lineSortLayout(ov.style),
       paint: (paints.line || {}) as maplibregl.LineLayerSpecification["paint"],
     });
     map.addLayer({
@@ -588,6 +595,7 @@ function syncOneOverlay(
       source: ov.id,
       filter: ["==", "$type", "Point"],
       ...zoom,
+      layout: pointSortLayout(ov.style),
       paint: (paints.circle ||
         {}) as maplibregl.CircleLayerSpecification["paint"],
     });
@@ -596,8 +604,18 @@ function syncOneOverlay(
     const src = map.getSource(ov.id) as maplibregl.GeoJSONSource;
     src.setData(withFeatureIndex(ov.data));
     if (paints.fill) applyPaintProps(map, `${ov.id}-fill`, paints.fill);
-    if (paints.line) applyPaintProps(map, `${ov.id}-line`, paints.line);
-    if (paints.circle) applyPaintProps(map, `${ov.id}-circle`, paints.circle);
+    if (paints.line) {
+      applyPaintProps(map, `${ov.id}-line`, paints.line);
+      map.setLayoutProperty(`${ov.id}-line`, "line-sort-key", lineSortKey(ov.style));
+    }
+    if (paints.circle) {
+      applyPaintProps(map, `${ov.id}-circle`, paints.circle);
+      map.setLayoutProperty(
+        `${ov.id}-circle`,
+        "circle-sort-key",
+        pointSortKey(ov.style),
+      );
+    }
     ensureEmbedGlow(map, ov.id, paints);
   }
   applyOverlayLibraryChrome(map, ov.id, ov.style);
@@ -687,6 +705,14 @@ function pointHitRadiusPx(ov: MapOverlay): number {
   return Math.max(POINT_HIT_RADIUS_PX, n + 1);
 }
 
+/** Layout with the sort key left out when there is none: MapLibre rejects an undefined one. */
+function lineSortLayout(
+  style?: LayerStyleSpec | null,
+): { "line-sort-key"?: maplibregl.ExpressionSpecification } {
+  const key = lineSortKey(style);
+  return key ? { "line-sort-key": key as maplibregl.ExpressionSpecification } : {};
+}
+
 function overlayInspectEligible(ov: MapOverlay): boolean {
   if (ov.visible === false) return false;
   if (ov.kind === "markers") return false;
@@ -764,11 +790,14 @@ function pickClickedOverlayFeature(
       `${ov.id}-label`,
     ].filter((id) => Boolean(map.getLayer(id)));
     if (!layers.length) continue;
-    const pad = pointHitRadiusPx(ov);
+    // Sized dots are tested at their drawn size, so a click beside a small one misses it.
+    const largest = largestPointRadius(ov.style);
+    const pad = largest ? largest + 3 : pointHitRadiusPx(ov);
+    const reach = largest ? 2 : pad;
     const hits = map.queryRenderedFeatures(
       [
-        [point.x - pad, point.y - pad],
-        [point.x + pad, point.y + pad],
+        [point.x - reach, point.y - reach],
+        [point.x + reach, point.y + reach],
       ],
       { layers },
     );

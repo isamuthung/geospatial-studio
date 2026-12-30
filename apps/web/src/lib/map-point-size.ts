@@ -1,3 +1,4 @@
+import { sizesPointsByValue } from "@/lib/point-size-by-value";
 import {
   defaultLayerStyle,
   type LayerStyleSpec,
@@ -43,6 +44,7 @@ export function isFactoryPointRadius(radius: number | undefined): boolean {
 }
 
 export function styleUsesAttributeRadius(style: LayerStyleSpec): boolean {
+  if (sizesPointsByValue(style)) return true;
   const mode = style.renderMode || style.mode;
   const channel = style.graduated?.channel;
   return (

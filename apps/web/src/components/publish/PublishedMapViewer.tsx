@@ -33,6 +33,7 @@ import {
   cameraFromStudyArea,
   type DesignMapCamera,
 } from "@/lib/design-map-camera";
+import { SizeLegendRows } from "@/components/map/SizeLegendRows";
 import { buildMapLegendEntry } from "@/lib/map-legend";
 import { chooseScaleBar } from "@/lib/map-scale";
 import {
@@ -552,6 +553,8 @@ export function PublishedMapViewer({
         <ClassListMapLegend
           title={activeLegend.title}
           items={activeLegend.items}
+              sizes={activeLegend.sizes}
+              sizesTitle={activeLegend.sizesTitle}
           visible
           className={mapLegendInset}
           pager={
@@ -623,6 +626,7 @@ export function PublishedMapViewer({
                     Legend
                   </p>
                   {activeLegend.kind === "list" ? (
+                    <>
                     <ul className="space-y-1">
                       {activeLegend.items.slice(0, 12).map((item) => (
                         <li
@@ -637,6 +641,12 @@ export function PublishedMapViewer({
                         </li>
                       ))}
                     </ul>
+                    <SizeLegendRows
+                      title={activeLegend.sizesTitle}
+                      rows={activeLegend.sizes}
+                      fontSize={10}
+                    />
+                    </>
                   ) : (
                     <p className="text-[10px] text-zinc-500">
                       {activeLegend.title}
